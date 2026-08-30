@@ -1,0 +1,133 @@
+/* REAMARC Design Tokens — Light Luxury Theme (reamarc.io) */
+:root {
+  /* Brand Colors from reamarc.io */
+  --color-light-steel-blue: #b0b1ff;
+  --color-medium-purple-300: #6220d9;
+  --color-medium-purple-400: #965cfd;
+  --color-medium-purple-500: #965cfd;
+
+  /* Luxury Light Palette */
+  --color-bg-deep: #ffffff;
+  --color-bg: #faf9f7;
+  --color-bg-elevated: #ffffff;
+  --color-bg-card: #ffffff;
+  --color-bg-warm: #fcfbfa;
+  --color-bg-purple: #f4f0ff;
+  --color-bg-purple-soft: #f8f6fc;
+  --color-bg-purple-mid: #ede7fc;
+  --color-surface: rgba(98, 32, 217, 0.05);
+  --color-border: rgba(98, 32, 217, 0.1);
+  --color-border-strong: rgba(98, 32, 217, 0.22);
+  --color-text: #1a1228;
+  --color-text-muted: #5e5074;
+  --color-text-dim: #8c7ea4;
+  --color-accent: var(--color-medium-purple-300);
+  --color-accent-deep: var(--color-medium-purple-300);
+  --color-accent-soft: var(--color-medium-purple-400);
+  --color-accent-glow: #b0b1ff;
+
+  /* Typography */
+  --font-poppins: 'Poppins', sans-serif;
+  --font-hind: 'Hind', sans-serif;
+  --font-syne: 'Syne', sans-serif;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-20: 20px;
+  --text-28: 28px;
+  --text-30: 30px;
+  --text-38: 38px;
+  --text-46: 46px;
+  --text-48: 48px;
+  --text-58: 58px;
+  --tracking-neg-1: -1px;
+  --tracking-neg-2: -2px;
+  --tracking-neg-0-6: -0.6px;
+  --tracking-neg-0-2: -0.2px;
+  --tracking-0-2: 0.2px;
+
+  /* Layout */
+  --section-pad: clamp(24px, 5vw, 80px);
+  --max-width: 1400px;
+  --shadow-sm: 0 2px 20px rgba(26, 18, 40, 0.06);
+  --shadow-md: 0 8px 40px rgba(98, 32, 217, 0.1);
+  --shadow-lg: 0 20px 80px rgba(98, 32, 217, 0.14);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.type-h1 {
+  font-family: var(--font-poppins);
+  font-size: clamp(36px, 6vw, var(--text-58));
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-neg-1);
+}
+
+.type-h2 {
+  font-family: var(--font-poppins);
+  font-size: clamp(32px, 5vw, var(--text-48));
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-neg-2);
+}
+
+.type-h2-38 {
+  font-family: var(--font-poppins);
+  font-size: clamp(26px, 4vw, var(--text-38));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--tracking-neg-2);
+}
+
+.type-h4 {
+  font-family: var(--font-poppins);
+  font-size: clamp(20px, 2.5vw, var(--text-28));
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-neg-0-6);
+}
+
+.type-h5 {
+  font-family: var(--font-poppins);
+  font-size: var(--text-20);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-neg-0-6);
+}
+
+.type-body {
+  font-family: var(--font-poppins);
+  font-size: var(--text-16);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.type-link-14 {
+  font-family: var(--font-poppins);
+  font-size: var(--text-14);
+  font-weight: 500;
+  line-height: 1.71;
+}
+
+.type-link-12 {
+  font-family: var(--font-syne);
+  font-size: var(--text-12);
+  font-weight: 700;
+  line-height: 1.7;
+  letter-spacing: var(--tracking-neg-0-2);
+  text-transform: uppercase;
+}
+
+.type-eyebrow {
+  font-family: var(--font-syne);
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-accent-deep);
+}
