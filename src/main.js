@@ -3,17 +3,15 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  heroShowcaseItems,
-  heroClientLogos,
   spotlightReelItems,
   brandVideoReelSlides,
-  stages,
   manifestoQuotes,
   capabilities,
+  contentCreationCards,
+  marketingCapabilities,
+  scaleCapabilities,
   growthPipeline,
   aiTouchpoints,
-  archiveFilters,
-  archiveItems,
 } from './data/portfolio.js';
 import { initAllAnimations } from './js/animations.js';
 
@@ -36,22 +34,6 @@ function splitChars(el) {
 function splitWords(el) {
   const text = el.textContent;
   el.innerHTML = text.split(' ').map((w) => `<span class="word">${w}</span>`).join(' ');
-}
-
-// ─── Filter.im Hero Client Logos Marquee ──────────────────────
-function renderHeroLogos() {
-  const track = document.getElementById('hero-logos-track') || document.getElementById('hero-logos-cloud');
-  if (!track) return;
-  track.innerHTML = '';
-  // Repeat logos 3x for seamless infinite marquee loop
-  const repeatedLogos = [...heroClientLogos, ...heroClientLogos, ...heroClientLogos];
-  repeatedLogos.forEach((logo) => {
-    const pill = document.createElement('div');
-    pill.className = 'hero-logo-pill';
-    pill.setAttribute('title', logo.name);
-    pill.innerHTML = `<img src="${logo.svg}" alt="${logo.name}" loading="eager" />`;
-    track.appendChild(pill);
-  });
 }
 
 // ─── DOM Builders ────────────────────────────────────────────
@@ -88,7 +70,8 @@ function buildShowcaseItem(item) {
 // ─── Filter.im Style Featured Project Cards (Sticky Stacking) ──
 function buildFeaturedProjectCard(cap, index, total) {
   const card = document.createElement('div');
-  card.className = 'featured-project-card';
+  const isReversed = index % 2 !== 0;
+  card.className = `featured-project-card${isReversed ? ' featured-project-card--reversed' : ''}`;
   card.dataset.index = index;
   card.id = `card-${cap.id}`;
 
@@ -105,19 +88,13 @@ function buildFeaturedProjectCard(cap, index, total) {
   }
 
   card.innerHTML = `
-    <div class="featured-project-card-inner">
+    <div class="featured-project-card-inner${isReversed ? ' featured-project-card-inner--reversed' : ''}">
       <div class="featured-project-card-content">
-        <div class="featured-project-card-info">
-          ${cap.manifestoCallout ? `<span class="featured-project-card-quote">"${cap.manifestoCallout}"</span>` : ''}
-        </div>
         <div class="featured-project-card-content-main">
           <div class="featured-project-card-title">
             <h2>${cap.title}</h2>
           </div>
           <p class="featured-project-card-tagline">${cap.tagline}</p>
-          <div class="featured-project-card-description">
-            <p>${cap.subtext || 'Crystallizing market positioning, identity systems, and high-converting touchpoints that turn early ideas into undeniable authority.'}</p>
-          </div>
         </div>
       </div>
       <div class="featured-project-card-img" role="button" tabindex="0" aria-label="View ${cap.title}">
@@ -147,58 +124,263 @@ function renderFeaturedCapabilities() {
   });
 }
 
-function buildGrowingEditorialCard(cap, index) {
-  const card = document.createElement('article');
-  const isReversed = index % 2 !== 0; // Card 1 (0): Text Left, Images Right; Card 2 (1): Images Left, Text Right
-  card.className = `growing-card${isReversed ? ' growing-card--reversed' : ''}`;
-  card.id = `growing-card-${cap.id}`;
-  card.dataset.cardId = cap.id;
+// ─── Expandable Cards Component for Content Creation ────────
+function renderContentCreationCards() {
+  const container = document.getElementById('expandable-cards-container');
+  if (!container) return;
+  container.innerHTML = '';
 
-  const tagsHtml = (cap.tags || []).map((t) => `<span class="growing-card__tag">${t}</span>`).join('');
+  contentCreationCards.forEach((cardData, idx) => {
+    const card = document.createElement('div');
+    card.className = `expandable-card${idx === 0 ? ' is-active' : ''}`;
+    card.dataset.index = idx.toString();
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', cardData.title);
 
-  const layersHtml = (cap.items || []).slice(0, 3).map((item, i) => `
-    <div class="growing-card__parallax-layer growing-card__parallax-layer--${i + 1}" data-speed="${i === 0 ? '-32' : i === 1 ? '38' : '-20'}">
-      <div class="growing-card__fan-item growing-card__fan-item--${i + 1}">
-        <img src="${item.image}" alt="${item.name}" loading="lazy" class="growing-card__img" />
-        <div class="growing-card__img-glass-bar">
-          <span class="growing-card__img-label">${item.name}</span>
-        </div>
+    card.innerHTML = `
+      <div class="expandable-card__bg">
+        <img src="${cardData.image}" alt="${cardData.title}" class="expandable-card__img" loading="lazy" />
+        <div class="expandable-card__overlay"></div>
       </div>
-    </div>
-  `).join('');
-
-  card.innerHTML = `
-    <div class="growing-card__glow" aria-hidden="true"></div>
-    <div class="growing-card__text">
-      ${cap.eyebrow ? `<span class="type-eyebrow growing-card__eyebrow">${cap.eyebrow}</span>` : ''}
-      <h3 class="growing-card__title">${cap.title}</h3>
-      <p class="growing-card__tagline">${cap.tagline}</p>
-      ${cap.subtext ? `<p class="growing-card__desc">${cap.subtext}</p>` : ''}
-      ${tagsHtml ? `<div class="growing-card__tags">${tagsHtml}</div>` : ''}
-    </div>
-    <div class="growing-card__media-stage">
-      <div class="growing-card__fan-wrapper">
-        ${layersHtml}
+      <div class="expandable-card__content">
+        <span class="expandable-card__category">${cardData.category}</span>
+        <h4 class="expandable-card__title">${cardData.title}</h4>
       </div>
-    </div>
-  `;
+    `;
 
-  return card;
+    card.addEventListener('mouseenter', () => {
+      container.querySelectorAll('.expandable-card').forEach((c) => c.classList.remove('is-active'));
+      card.classList.add('is-active');
+    });
+
+    card.addEventListener('click', () => openLightbox(cardData.image, 'image'));
+    container.appendChild(card);
+  });
+
+  container.addEventListener('mouseleave', () => {
+    container.querySelectorAll('.expandable-card').forEach((c, i) => {
+      if (i === 0) c.classList.add('is-active');
+      else c.classList.remove('is-active');
+    });
+  });
 }
 
-function buildScalePillarCard(cap, index) {
-  const card = document.createElement('article');
-  card.className = 'scale-card-pillar';
-  card.innerHTML = `
-    <div class="scale-card-pillar__header">
-      <h3 class="scale-card-pillar__title">${cap.title}</h3>
-      <p class="scale-card-pillar__tagline">${cap.tagline}</p>
-    </div>
-    <div class="showcase${cap.items.length >= 4 ? ' showcase--3' : ''}"></div>
-  `;
-  const showcase = card.querySelector('.showcase');
-  cap.items.forEach((item) => showcase.appendChild(buildShowcaseItem(item)));
-  return card;
+// ─── Marketing Stage Render ──────────────────────────────────
+function renderMarketingSection() {
+  const container = document.getElementById('marketing-cards-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  marketingCapabilities.forEach((cap) => {
+    const card = document.createElement('article');
+    card.className = `marketing-card marketing-card--${cap.id}`;
+    card.id = `marketing-card-${cap.id}`;
+
+    const pillsHtml = (cap.channels || []).map((ch) => `<span class="marketing-pill">${ch}</span>`).join('');
+
+    let mediaHtml = '';
+    if (cap.video) {
+      mediaHtml = `
+        <video src="${cap.video}" muted loop playsinline autoplay preload="metadata" poster="${cap.image || ''}"></video>
+        <div class="marketing-play-btn" aria-hidden="true"><span>▶</span></div>
+      `;
+    } else {
+      mediaHtml = `<img src="${cap.image}" alt="${cap.title}" loading="lazy" />`;
+    }
+
+    card.innerHTML = `
+      <div class="marketing-card__media-wrap" role="button" tabindex="0" aria-label="View ${cap.title}">
+        <div class="marketing-card__media">
+          ${mediaHtml}
+        </div>
+        ${cap.badge ? `<div class="marketing-card__badge"><span>${cap.badge}</span></div>` : ''}
+      </div>
+      <div class="marketing-card__body">
+        <h3 class="marketing-card__title">${cap.title}</h3>
+        <p class="marketing-card__tagline">${cap.tagline}</p>
+        ${pillsHtml ? `<div class="marketing-card__pills">${pillsHtml}</div>` : ''}
+      </div>
+    `;
+
+    const mediaEl = card.querySelector('.marketing-card__media-wrap');
+    mediaEl?.addEventListener('click', () => {
+      if (cap.video) openLightbox(cap.video, 'video');
+      else openLightbox(cap.image, 'image');
+    });
+
+    container.appendChild(card);
+  });
+}
+
+// ─── Scale Stage Render (Minimalist & Impactful Automation & AI Engineering) ───
+function renderScaleSection() {
+  const container = document.getElementById('scale-cards-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const scaleData = [
+    {
+      id: 'automation',
+      num: '01',
+      badge: '01 // AUTONOMOUS WORKFLOWS',
+      title: 'AUTOMATION',
+      tagline: 'Making the business work smarter.',
+      desc: 'Connecting disparate tools, customer touchpoints, and business logic into seamless, self-executing systems that run 24/7 with zero human latency.',
+      pills: ['Autonomous Workflows', 'CRM & ERP Sync', 'API Orchestration', 'Zero-Latency Pipeline'],
+      telemetry: 'SYSTEM FLOW ACTIVE · ZERO LATENCY',
+      type: 'flow',
+    },
+    {
+      id: 'ai-engineering',
+      num: '02',
+      badge: '02 // COGNITIVE SYSTEMS',
+      title: 'AI ENGINEERING',
+      tagline: 'Building intelligence into the way businesses work.',
+      desc: 'Deploying custom LLMs, autonomous agentic loops, and neural retrieval pipelines tailored to proprietary company knowledge and workflows.',
+      pills: ['Custom LLM Layers', 'Agentic Loops', 'Proprietary RAG', 'Predictive Modeling'],
+      telemetry: 'NEURAL CORE ACTIVE · CONTINUOUS LEARNING',
+      type: 'neural',
+    },
+  ];
+
+  scaleData.forEach((item, idx) => {
+    const card = document.createElement('article');
+    const isReversed = idx % 2 !== 0;
+    card.className = `scale-card scale-card--${item.id}${isReversed ? ' scale-card--reversed' : ''}`;
+    card.id = `scale-card-${item.id}`;
+
+    let visualContent = '';
+    if (item.type === 'flow') {
+      visualContent = `
+        <div class="scale-flow-stage">
+          <div class="scale-flow-ambient-glow" aria-hidden="true"></div>
+          
+          <div class="scale-flow-pipeline">
+            <!-- Node 1: Ingestion -->
+            <div class="scale-flow-step scale-flow-step--1">
+              <div class="scale-flow-icon-wrap">
+                <span class="scale-flow-icon">⚡</span>
+                <span class="scale-flow-pulse-ring"></span>
+              </div>
+              <div class="scale-flow-meta">
+                <span class="scale-flow-name">Signal Ingest</span>
+                <span class="scale-flow-sub">Web · CRM · API</span>
+              </div>
+            </div>
+
+            <!-- Beam 1 -->
+            <div class="scale-flow-beam">
+              <div class="scale-flow-beam-line"></div>
+              <div class="scale-flow-beam-pulse"></div>
+            </div>
+
+            <!-- Node 2: Logic Engine -->
+            <div class="scale-flow-step scale-flow-step--2">
+              <div class="scale-flow-icon-wrap scale-flow-icon-wrap--active">
+                <span class="scale-flow-icon">⚙️</span>
+                <span class="scale-flow-pulse-ring"></span>
+              </div>
+              <div class="scale-flow-meta">
+                <span class="scale-flow-name">Logic Engine</span>
+                <span class="scale-flow-sub">Autonomous Rules</span>
+              </div>
+            </div>
+
+            <!-- Beam 2 -->
+            <div class="scale-flow-beam">
+              <div class="scale-flow-beam-line"></div>
+              <div class="scale-flow-beam-pulse scale-flow-beam-pulse--delay"></div>
+            </div>
+
+            <!-- Node 3: Execution -->
+            <div class="scale-flow-step scale-flow-step--3">
+              <div class="scale-flow-icon-wrap">
+                <span class="scale-flow-icon">✦</span>
+                <span class="scale-flow-pulse-ring"></span>
+              </div>
+              <div class="scale-flow-meta">
+                <span class="scale-flow-name">Auto Action</span>
+                <span class="scale-flow-sub">Instant Velocity</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="scale-telemetry">
+            <span class="scale-telemetry__dot"></span>
+            <span class="scale-telemetry__text">${item.telemetry}</span>
+          </div>
+        </div>
+      `;
+    } else {
+      visualContent = `
+        <div class="scale-neural-stage">
+          <div class="scale-neural-ambient-glow" aria-hidden="true"></div>
+
+          <div class="scale-neural-matrix">
+            <!-- Central Synaptic Core -->
+            <div class="scale-neural-core">
+              <div class="scale-core-orb"></div>
+              <div class="scale-core-ring scale-core-ring--1"></div>
+              <div class="scale-core-ring scale-core-ring--2"></div>
+            </div>
+
+            <!-- Satellite Cognitive Nodes -->
+            <div class="scale-satellite-node scale-satellite-node--tl">
+              <span class="scale-satellite-dot"></span>
+              <span class="scale-satellite-label">Reasoning</span>
+            </div>
+            <div class="scale-satellite-node scale-satellite-node--tr">
+              <span class="scale-satellite-dot"></span>
+              <span class="scale-satellite-label">Custom LLMs</span>
+            </div>
+            <div class="scale-satellite-node scale-satellite-node--bl">
+              <span class="scale-satellite-dot"></span>
+              <span class="scale-satellite-label">Agentic Loops</span>
+            </div>
+            <div class="scale-satellite-node scale-satellite-node--br">
+              <span class="scale-satellite-dot"></span>
+              <span class="scale-satellite-label">RAG Memory</span>
+            </div>
+
+            <!-- Synaptic connection SVG filaments -->
+            <svg class="scale-synapse-lines" viewBox="0 0 300 200" preserveAspectRatio="none">
+              <line x1="60" y1="45" x2="150" y2="100" class="synapse-line" />
+              <line x1="240" y1="45" x2="150" y2="100" class="synapse-line" />
+              <line x1="60" y1="155" x2="150" y2="100" class="synapse-line" />
+              <line x1="240" y1="155" x2="150" y2="100" class="synapse-line" />
+            </svg>
+          </div>
+
+          <div class="scale-telemetry">
+            <span class="scale-telemetry__dot scale-telemetry__dot--ai"></span>
+            <span class="scale-telemetry__text">${item.telemetry}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    const pillsHtml = item.pills.map((pill) => `<span class="scale-pill">${pill}</span>`).join('');
+
+    card.innerHTML = `
+      <div class="scale-card__inner${isReversed ? ' scale-card__inner--reversed' : ''}">
+        <div class="scale-card__text">
+          <span class="scale-card__badge">${item.badge}</span>
+          <h3 class="scale-card__title">${item.title}</h3>
+          <p class="scale-card__tagline">"${item.tagline}"</p>
+          <p class="scale-card__desc">${item.desc}</p>
+          <div class="scale-card__pills">
+            ${pillsHtml}
+          </div>
+        </div>
+        <div class="scale-card__visual">
+          ${visualContent}
+        </div>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
 }
 
 // ─── Cinematic Reel Showcase (Full-Bleed Sticky Scroll) ───────
@@ -247,111 +429,12 @@ function renderSpotlightSection() {
     titleBtn.setAttribute('aria-label', `Select ${item.name} project`);
     titleBtn.innerHTML = `
       <span class="cinematic-reel__title-name">${item.name}</span>
-      <span class="cinematic-reel__title-tag">${item.subtitle}</span>
     `;
 
     titlesContainer.appendChild(titleBtn);
   });
 }
 
-
-// ─── Where are you in the journey? — Horizontal Progress Stepper ────
-export function selectJourneyStep(index) {
-  const steps = document.querySelectorAll('.journey-open-step');
-  const nodes = document.querySelectorAll('.journey-node');
-  const fill = document.getElementById('journey-stepper-fill');
-  const total = stages.length;
-
-  steps.forEach((step, i) => {
-    const isActive = i === index;
-    step.classList.toggle('is-active', isActive);
-    if (isActive) {
-      gsap.fromTo(step.querySelectorAll('.journey-step-num-big, .journey-step-badge, .journey-step-title, .journey-step-tagline, .journey-step-metric, .journey-open-step__right'), {
-        y: 20, opacity: 0,
-      }, {
-        y: 0, opacity: 1, stagger: 0.06, duration: 0.45, ease: 'power2.out',
-      });
-    }
-  });
-
-  nodes.forEach((node, i) => {
-    node.classList.toggle('is-active', i === index);
-    node.classList.toggle('is-completed', i < index);
-    node.setAttribute('aria-selected', i === index ? 'true' : 'false');
-  });
-
-  if (fill && total > 1) {
-    fill.style.transform = `scaleX(${index / (total - 1)})`;
-  }
-}
-
-function renderJourneySteps() {
-  const nodesContainer = document.getElementById('journey-stepper-nav');
-  const grid = document.getElementById('journey-steps-grid');
-  if (!nodesContainer || !grid) return;
-
-  nodesContainer.innerHTML = '';
-  grid.innerHTML = '';
-
-  stages.forEach((stage, i) => {
-    // Horizontal Milestone Node
-    const node = document.createElement('button');
-    node.className = `journey-node${i === 0 ? ' is-active' : ''}`;
-    node.dataset.index = i;
-    node.setAttribute('role', 'tab');
-    node.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-    node.setAttribute('aria-label', `${stage.stepNumber}: ${stage.subtitle}`);
-    node.innerHTML = `
-      <div class="journey-node__circle">
-        <span>${stage.number}</span>
-      </div>
-      <span class="journey-node__label">${stage.stepNumber}</span>
-    `;
-    node.addEventListener('click', () => selectJourneyStep(i));
-    nodesContainer.appendChild(node);
-
-    // Open Step Layout (No Boxed Card)
-    const step = document.createElement('div');
-    step.className = `journey-open-step${i === 0 ? ' is-active' : ''}`;
-    step.dataset.index = i;
-    step.dataset.stage = stage.id;
-    step.innerHTML = `
-      <div class="journey-open-step__left">
-        <span class="journey-step-num-big">${stage.stepNumber}</span>
-        <h3 class="journey-step-title">${stage.title} — <span class="accent">${stage.subtitle}</span></h3>
-        <p class="journey-step-tagline">"${stage.tagline}"</p>
-        <div class="journey-step-metric">
-          <strong>${stage.metrics}</strong>
-          <span>${stage.metricsLabel}</span>
-        </div>
-      </div>
-      <div class="journey-open-step__right">
-        <p class="journey-step-narrative">${stage.narrative}</p>
-        <div class="journey-step-deliverables">
-          <span class="journey-deliverables-label">Strategic Deliverables &amp; Focus</span>
-          <div class="journey-pills">
-            ${stage.focusPoints.map((point) => `<span class="journey-pill">${point}</span>`).join('')}
-          </div>
-        </div>
-        <button class="journey-step-cta" data-target="${stage.target}" aria-label="${stage.ctaText}">
-          <span>${stage.ctaText}</span>
-          <span class="arrow">→</span>
-        </button>
-      </div>
-    `;
-
-    step.querySelector('.journey-step-cta')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const target = document.querySelector(stage.target);
-      if (target) {
-        if (lenis) lenis.scrollTo(target, { offset: 0 });
-        else target.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-
-    grid.appendChild(step);
-  });
-}
 
 function renderStartupsTrack() {
   const wrapper = document.getElementById('stack-startups');
@@ -402,118 +485,51 @@ function renderVideoSlideStage() {
 }
 
 function renderPipeline() {
-  const content = document.getElementById('pipeline-content');
+  const track = document.getElementById('pipeline-track');
   const dots = document.getElementById('pipeline-dots');
+  if (!track || !dots) return;
+
+  track.innerHTML = '';
+  dots.innerHTML = '';
 
   growthPipeline.forEach((step, i) => {
-    const card = document.createElement('article');
-    card.className = 'pipeline-card';
-    card.dataset.index = i;
-    card.innerHTML = `
-      <div class="pipeline-card__copy">
-        <p class="pipeline-card__num">0${i + 1}</p>
-        <h3 class="pipeline-card__label">${step.label}</h3>
-        <p class="pipeline-card__desc">${step.desc}</p>
-      </div>
-      <div class="pipeline-card__image">
-        <img src="${step.image}" alt="${step.label}" loading="lazy" />
-      </div>
+    const slide = document.createElement('div');
+    slide.className = 'pipeline-slide-item';
+    slide.dataset.index = i.toString();
+    slide.id = `pipeline-slide-${i}`;
+
+    slide.innerHTML = `
+      <article class="pipeline-card">
+        <div class="pipeline-card__copy">
+          <div class="pipeline-card__heading-group">
+            <h3 class="pipeline-card__label">${step.label}</h3>
+            <p class="pipeline-card__tagline">"${step.tagline}"</p>
+          </div>
+
+          <p class="pipeline-card__desc">${step.desc}</p>
+        </div>
+
+        <div class="pipeline-card__image" role="button" tabindex="0" aria-label="View ${step.label} preview">
+          <img src="${step.image}" alt="${step.label}" loading="lazy" />
+        </div>
+      </article>
     `;
-    content.appendChild(card);
+
+    slide.querySelector('.pipeline-card__image')?.addEventListener('click', () => {
+      openLightbox(step.image, 'image');
+    });
+
+    track.appendChild(slide);
 
     const dot = document.createElement('button');
-    dot.className = 'pipeline-progress__dot';
-    dot.dataset.index = i;
-    dot.setAttribute('aria-label', step.label);
+    dot.className = `pipeline-progress__dot${i === 0 ? ' is-active' : ''}`;
+    dot.dataset.index = i.toString();
+    dot.setAttribute('aria-label', `Go to ${step.label}`);
     dots.appendChild(dot);
   });
-
-  if (dots.firstChild) dots.firstChild.classList.add('is-active');
-
-  initPipelineScroll();
 }
 
-function initPipelineScroll() {
-  const scrollWrap = document.getElementById('pipeline-scroll');
-  const cards = document.querySelectorAll('.pipeline-card');
-  const dots = document.querySelectorAll('.pipeline-progress__dot');
-  if (!scrollWrap || !cards.length) return;
 
-  function updateActiveDot() {
-    const scrollLeft = scrollWrap.scrollLeft;
-    const center = scrollLeft + scrollWrap.clientWidth / 2;
-    let activeIdx = 0;
-    let minDist = Infinity;
-
-    cards.forEach((card, i) => {
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      const dist = Math.abs(center - cardCenter);
-      if (dist < minDist) {
-        minDist = dist;
-        activeIdx = i;
-      }
-    });
-
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('is-active', i === activeIdx);
-      dot.classList.toggle('is-complete', i < activeIdx);
-    });
-  }
-
-  scrollWrap.addEventListener('scroll', updateActiveDot, { passive: true });
-  updateActiveDot();
-
-  dots.forEach((dot, i) => {
-    dot.addEventListener('click', () => {
-      const card = cards[i];
-      if (!card) return;
-      scrollWrap.scrollTo({
-        left: card.offsetLeft - parseFloat(getComputedStyle(scrollWrap).paddingLeft || 0),
-        behavior: 'smooth',
-      });
-    });
-  });
-
-  let isDown = false;
-  let startX = 0;
-  let scrollLeft = 0;
-
-  scrollWrap.addEventListener('mousedown', (e) => {
-    isDown = true;
-    scrollWrap.classList.add('is-dragging');
-    startX = e.pageX - scrollWrap.offsetLeft;
-    scrollLeft = scrollWrap.scrollLeft;
-  });
-  scrollWrap.addEventListener('mouseleave', () => {
-    isDown = false;
-    scrollWrap.classList.remove('is-dragging');
-  });
-  scrollWrap.addEventListener('mouseup', () => {
-    isDown = false;
-    scrollWrap.classList.remove('is-dragging');
-  });
-  scrollWrap.addEventListener('mousemove', (e) => {
-    if (!isDown) return;
-    e.preventDefault();
-    const x = e.pageX - scrollWrap.offsetLeft;
-    scrollWrap.scrollLeft = scrollLeft - (x - startX) * 1.5;
-  });
-
-  scrollWrap.addEventListener('wheel', (e) => {
-    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    scrollWrap.scrollLeft += e.deltaY;
-    e.preventDefault();
-  }, { passive: false });
-}
-
-function renderScaleSection() {
-  const container = document.getElementById('scale-cards-container');
-  if (!container) return;
-  container.innerHTML = '';
-  capabilities.established.forEach((cap, i) => {
-    container.appendChild(buildScalePillarCard(cap, i));
-  });
-}
 
 function renderAiSection() {
   const pillsNav = document.getElementById('ai-pills-nav');
@@ -522,6 +538,8 @@ function renderAiSection() {
 
   pillsNav.innerHTML = '';
   cardsFeed.innerHTML = '';
+
+  const totalCards = aiTouchpoints.length.toString().padStart(2, '0');
 
   aiTouchpoints.forEach((tp, i) => {
     // 1. Render Sticky Nav Pill
@@ -563,7 +581,7 @@ function renderAiSection() {
             <span class="ai-card__icon" aria-hidden="true">${tp.icon}</span>
             <span class="ai-card__cat">${tp.name}</span>
           </div>
-          <span class="ai-card__step-num">${stepNum} / 08</span>
+          <span class="ai-card__step-num">${stepNum} / ${totalCards}</span>
         </div>
 
         <h3 class="ai-card__headline">${tp.headline}</h3>
@@ -573,51 +591,18 @@ function renderAiSection() {
           ${tagsHtml}
         </div>
 
+        ${tp.metricValue !== undefined ? `
         <div class="ai-card__metric-box">
           <div class="ai-card__metric-val">
             <span class="ai-card__metric-prefix">${tp.metricPrefix || ''}</span><span class="ai-card__counter" data-target="${tp.metricValue}" data-decimals="${tp.metricDecimals}">0</span><span class="ai-card__metric-suffix">${tp.metricSuffix || ''}</span>
           </div>
           <span class="ai-card__metric-label">${tp.metricLabel}</span>
         </div>
+        ` : ''}
       </div>
     `;
 
     cardsFeed.appendChild(card);
-  });
-}
-
-function renderArchive() {
-  const filters = document.getElementById('archive-filters');
-  archiveFilters.forEach((f) => {
-    const btn = document.createElement('button');
-    btn.className = 'archive__filter' + (f === 'All' ? ' is-active' : '');
-    btn.textContent = f;
-    btn.addEventListener('click', () => {
-      filters.querySelectorAll('.archive__filter').forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      document.querySelectorAll('.archive__item').forEach((item) => {
-        item.classList.toggle('is-hidden', f !== 'All' && item.dataset.category !== f);
-      });
-    });
-    filters.appendChild(btn);
-  });
-
-  const grid = document.getElementById('archive-grid');
-  archiveItems.forEach((item) => {
-    const el = document.createElement('div');
-    el.className = 'archive__item';
-    el.dataset.category = item.category;
-    el.innerHTML = `
-      <div class="archive__item-img">
-        <img src="${item.image}" alt="${item.name}" loading="lazy" />
-      </div>
-      <div class="archive__item-meta">
-        <span class="archive__item-category">${item.category}</span>
-        <h4 class="archive__item-name">${item.name}</h4>
-      </div>
-    `;
-    el.addEventListener('click', () => openLightbox(item.image, 'image'));
-    grid.appendChild(el);
   });
 }
 
@@ -650,13 +635,13 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLight
 
 // ─── Init ────────────────────────────────────────────────────
 function init() {
-  renderHeroLogos();
-  renderJourneySteps();
   renderFeaturedCapabilities();
-  renderGrowingSection();
+  renderContentCreationCards();
   renderVideoSlideStage();
-  renderPipeline();
   renderSpotlightSection();
+  renderMarketingSection();
+  renderPipeline();
+  renderScaleSection();
   renderAiSection();
 
   initAllAnimations({ lenis, prefersReducedMotion });
@@ -667,4 +652,19 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 } else {
   init();
+}
+
+// ─── Agentation Visual Feedback (Development Mode) ───────────
+if (import.meta.env.DEV) {
+  import('react').then((React) => {
+    import('react-dom/client').then(({ createRoot }) => {
+      import('agentation').then(({ Agentation }) => {
+        const mountContainer = document.createElement('div');
+        mountContainer.id = 'agentation-root';
+        document.body.appendChild(mountContainer);
+        const root = createRoot(mountContainer);
+        root.render(React.createElement(Agentation, { endpoint: 'http://localhost:4747' }));
+      });
+    });
+  });
 }

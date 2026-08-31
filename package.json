@@ -9,8 +9,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "agentation": "^3.0.2",
     "gsap": "^3.12.7",
-    "lenis": "^1.1.18"
+    "lenis": "^1.1.18",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   },
   "devDependencies": {
     "vite": "^6.0.3"

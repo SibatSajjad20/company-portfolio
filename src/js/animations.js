@@ -8,9 +8,10 @@ export function initAllAnimations({ lenis, prefersReducedMotion }) {
   ScrollTrigger.config({ limitCallbacks: true, syncInterval: 100 });
 
   if (prefersReducedMotion) {
-    document.querySelectorAll('.reveal, .showcase__item, .journey-step-card, .pipeline-card, .ai-showcase-card, .featured-project-card, .video-slide-item').forEach((el) => {
+    document.querySelectorAll('.reveal, .showcase__item, .journey-step-card, .pipeline-card, .pipeline-slide-item, .ai-showcase-card, .featured-project-card, .video-slide-item, .expandable-card, .marketing-card, .scale-card, .hero-scene, .hero-stage-card').forEach((el) => {
       el.style.opacity = '1';
       el.style.transform = 'none';
+      el.style.pointerEvents = 'auto';
     });
     return;
   }
@@ -20,21 +21,21 @@ export function initAllAnimations({ lenis, prefersReducedMotion }) {
 
   // 2. MUST be initialized in strict DOM top-to-bottom order to prevent trigger position offset drift
   initScrollProgress();
-  initHeroAnimations();
-  initJourneyStepsAnimation(lenis);            // 1. #journey
-  initSingleManifestoCard('manifesto-card-1'); // 2. #manifesto-card-1
-  initStartupsStacking(lenis);                  // 3. #stage-startups
-  initSingleManifestoCard('manifesto-card-2'); // 4. #manifesto-card-2
-  initStageRevealAnimations();                  // 5. #stage-growing content cards
-  initVideoReelSlideAnimation();                // 6. #video-reel-slide-stage
-  initSingleManifestoCard('manifesto-card-3'); // 7. #manifesto-card-3
-  initPipelineReveal();                         // 8. #growth-pipeline
-  initSpotlightAnimation();                     // 9. #spotlight-section
-  initSingleManifestoCard('manifesto-card-4'); // 10. #manifesto-card-4
-  initAiSectionAnimations();                    // 11. #ai-section
-  initClosingAnimations();                      // 12. #closing
+  initHeroAnimations(lenis);                          // 1. Hero smooth heading transition
+  initSingleManifestoCard('manifesto-card-1');       // 2. STEP 1 — DEFINE & BUILD
+  initStartupsStacking(lenis);                        // 3. Startups stacking cards
+  initSingleManifestoCard('manifesto-card-2');       // 4. STEP 2 — GROW & ENGAGE
+  initContentCreationAnimation();                    // 5. Content Creation & Expandable cards
+  initVideoReelSlideAnimation();                      // 6. Commercials · Brand Films · Social Videos
+  initSpotlightAnimation();                           // 7. Featured Production Reel
+  initMarketingSectionAnimation();                   // 8. Digital & Traditional Marketing Cards
+  initSingleManifestoCard('manifesto-card-3');       // 9. STEP 3 — SCALE
+  initPipelineSlideAnimation(lenis);                  // 10. The Growth Journey Pipeline
+  initSingleManifestoCard('manifesto-card-4');       // 11. AUTOMATE & SCALE
+  initScaleSectionAnimation();                       // 12. Automation & AI Engineering Cards
+  initAiSectionAnimations();                          // 13. AI Throughout the Journey
+  initClosingAnimations();                           // 14. Closing CTA
   initShowcaseItemReveals();
-  initParallaxLayers();
   tintPinSpacers();
   ScrollTrigger.addEventListener('refresh', tintPinSpacers);
 }
@@ -77,14 +78,6 @@ function initVideoViewportCulling() {
       gsap.ticker.sleep();
     } else {
       gsap.ticker.wake();
-      document.querySelectorAll('video').forEach((v) => {
-        const rect = v.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
-          if (v.hasAttribute('autoplay') || v.closest('.is-active')) {
-            v.play().catch(() => {});
-          }
-        }
-      });
     }
   });
 }
@@ -98,156 +91,136 @@ function initScrollProgress() {
   });
 }
 
-function initHeroAnimations() {
+function initHeroAnimations(lenis) {
   const hero = document.getElementById('hero');
   if (!hero) return;
 
-  // 1. Text Entrance Drama: Word-by-word reveal + Subtitle + Glass Bar
-  const words = hero.querySelectorAll('.hero-word');
-  const eyebrow = hero.querySelector('.hero-eyebrow-wrap');
-  const subheadline = hero.querySelector('.hero-subheadline');
-  const glassBar = hero.querySelector('.hero-glass-bar');
-  const brands = hero.querySelector('.hero-brands-section');
+  const sceneIntro = hero.querySelector('#hero-scene-intro');
+  const sceneJourney = hero.querySelector('#hero-scene-journey');
+  const headlineIntro = sceneIntro?.querySelector('.hero-headline--intro');
+  const glassBar = sceneIntro?.querySelector('.hero-glass-bar');
+  const journeyHeadline = sceneJourney?.querySelector('.hero-headline--journey');
+  const stageCards = sceneJourney?.querySelectorAll('.hero-stage-card');
+  const heroVideo = hero.querySelector('.hero-video');
 
-  const heroTl = gsap.timeline({ delay: 0.25 });
-
-  if (eyebrow) {
-    heroTl.fromTo(
-      eyebrow,
-      { y: 20, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.75, ease: 'power3.out' }
+  // Entrance animation for initial intro scene
+  const entranceTl = gsap.timeline({ delay: 0.15 });
+  if (headlineIntro) {
+    entranceTl.fromTo(
+      headlineIntro,
+      { y: 35, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.95, ease: 'power3.out' }
     );
   }
-
-  if (words.length) {
-    words.forEach((w) => { w.style.willChange = 'transform, opacity'; });
-    heroTl.fromTo(
-      words,
-      { yPercent: 115, opacity: 0 },
-      {
-        yPercent: 0,
-        opacity: 1,
-        stagger: 0.08,
-        duration: 0.95,
-        ease: 'power3.out',
-        onComplete: () => {
-          words.forEach((w) => { w.style.willChange = 'auto'; });
-        },
-      },
-      '-=0.4'
-    );
-  }
-
-  if (subheadline) {
-    heroTl.fromTo(
-      subheadline,
-      { y: 25, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.85, ease: 'power3.out' },
-      '-=0.5'
-    );
-  }
-
   if (glassBar) {
-    heroTl.fromTo(
+    entranceTl.fromTo(
       glassBar,
-      { y: 30, opacity: 0, scale: 0.96 },
-      { y: 0, opacity: 1, scale: 1, duration: 0.85, ease: 'back.out(1.4)' },
-      '-=0.5'
+      { y: 25, opacity: 0, scale: 0.94 },
+      { y: 0, opacity: 1, scale: 1, duration: 0.85, ease: 'back.out(1.3)' },
+      '-=0.45'
     );
   }
 
-  if (brands) {
-    heroTl.fromTo(
-      brands,
-      { y: 25, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: 'power2.out' },
-      '-=0.4'
-    );
+  // Initial state for Journey Scene
+  if (sceneJourney) {
+    gsap.set(sceneJourney, { opacity: 0, pointerEvents: 'none' });
+    if (journeyHeadline) gsap.set(journeyHeadline, { y: 40, opacity: 0 });
+    if (stageCards && stageCards.length) gsap.set(stageCards, { y: 30, opacity: 0, scale: 0.92 });
   }
 
-  // 2. Cinematic Parallax video inside hero on scroll (Strict GPU transforms)
-  gsap.to('.hero-video', {
-    yPercent: 18,
-    scale: 1.1,
-    ease: 'none',
+  // Pinned scroll timeline for smooth transition to "Where are you in the journey?" + 3 Stages
+  const heroScrollTl = gsap.timeline({
     scrollTrigger: {
       trigger: hero,
       start: 'top top',
-      end: 'bottom top',
-      scrub: true,
+      end: '+=140%',
+      pin: true,
+      scrub: 0.6,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
     },
   });
 
-  // 3. Fade out hero centered content on scroll
-  gsap.to('.hero-centered-content, .hero-brands-section', {
-    y: -40,
-    opacity: 0.1,
-    ease: 'none',
-    scrollTrigger: {
-      trigger: hero,
-      start: 'top top',
-      end: '60% top',
-      scrub: true,
-    },
-  });
-}
+  // 1. Scene 1 fades and slides up smoothly
+  if (sceneIntro) {
+    heroScrollTl.to(sceneIntro, {
+      opacity: 0,
+      y: -35,
+      duration: 0.35,
+      ease: 'power2.inOut',
+    }, 0.05);
+  }
 
-function initJourneyStepsAnimation(lenis) {
-  const section = document.getElementById('journey');
-  const nodes = gsap.utils.toArray('.journey-node');
-  const fill = document.getElementById('journey-stepper-fill');
-  const total = nodes.length;
-  if (!section || !nodes.length) return;
+  // 2. Video depth shift
+  if (heroVideo) {
+    heroScrollTl.to(heroVideo, {
+      scale: 1.1,
+      opacity: 0.35,
+      duration: 1,
+      ease: 'none',
+    }, 0);
+  }
 
-  // Header entrance
-  gsap.fromTo('.journey-intro__header > *', {
-    y: 35, opacity: 0, immediateRender: false,
-  }, {
-    y: 0, opacity: 1, stagger: 0.08, duration: 0.85, ease: 'power3.out',
-    scrollTrigger: { trigger: section, start: 'top 85%', toggleActions: 'play none none reverse' },
-  });
+  // 3. Scene 2 transitions in
+  if (sceneJourney) {
+    heroScrollTl.to(sceneJourney, {
+      opacity: 1,
+      duration: 0.25,
+      onStart: () => { sceneJourney.style.pointerEvents = 'auto'; },
+      onReverseComplete: () => { sceneJourney.style.pointerEvents = 'none'; },
+    }, 0.32);
 
-  let currentStepIdx = 0;
+    if (journeyHeadline) {
+      heroScrollTl.to(journeyHeadline, {
+        y: 0,
+        opacity: 1,
+        duration: 0.38,
+        ease: 'power3.out',
+      }, 0.32);
+    }
 
-  function updateJourneyProgress(progress) {
-    if (fill) fill.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
-
-    let targetIdx = 0;
-    if (progress >= 0.66) targetIdx = 2;
-    else if (progress >= 0.33) targetIdx = 1;
-    else targetIdx = 0;
-
-    if (targetIdx !== currentStepIdx) {
-      currentStepIdx = targetIdx;
-      const steps = document.querySelectorAll('.journey-open-step');
-      steps.forEach((s, idx) => s.classList.toggle('is-active', idx === targetIdx));
-      nodes.forEach((n, idx) => {
-        n.classList.toggle('is-active', idx === targetIdx);
-        n.classList.toggle('is-completed', idx < targetIdx);
-      });
+    if (stageCards && stageCards.length) {
+      heroScrollTl.to(stageCards, {
+        y: 0,
+        opacity: 1,
+        scale: 1,
+        stagger: 0.08,
+        duration: 0.36,
+        ease: 'back.out(1.35)',
+      }, 0.48);
     }
   }
 
-  ScrollTrigger.create({
-    trigger: section,
-    start: 'top top',
-    end: () => `+=${window.innerHeight * 2}`,
-    pin: true,
-    scrub: 0.6,
-    anticipatePin: 1,
-    onUpdate: (self) => {
-      updateJourneyProgress(self.progress);
-    },
-  });
-
-  nodes.forEach((node) => {
-    node.addEventListener('click', () => {
-      const idx = parseInt(node.dataset.index, 10);
-      const targetScroll = section.offsetTop + (idx / (total - 1)) * (window.innerHeight * 2);
-      if (lenis) lenis.scrollTo(targetScroll, { duration: 1 });
-      else window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+  // Smooth scroll handler on "EXPLORE THE JOURNEY" button
+  const exploreBtn = hero.querySelector('#hero-explore-btn');
+  if (exploreBtn) {
+    exploreBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetY = hero.offsetTop + window.innerHeight * 0.9;
+      if (lenis) {
+        lenis.scrollTo(targetY, { duration: 1.2 });
+      } else {
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
     });
-  });
+  }
+
+  // Smooth scroll handler on 3 Stage Cards
+  if (stageCards) {
+    stageCards.forEach((card) => {
+      card.addEventListener('click', (e) => {
+        const href = card.getAttribute('href');
+        if (href && href.startsWith('#')) {
+          const target = document.querySelector(href);
+          if (target) {
+            e.preventDefault();
+            if (lenis) lenis.scrollTo(target, { duration: 1.4 });
+            else target.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      });
+    });
+  }
 }
 
 function initSingleManifestoCard(cardId) {
@@ -278,7 +251,7 @@ function initSingleManifestoCard(cardId) {
     }, {
       y: 0, opacity: 1, stagger: 0.1, ease: 'power3.out', duration: 0.45,
     }, 0)
-    .to(text, {
+    .to([text, step].filter(Boolean), {
       y: -40, opacity: 0, ease: 'power2.in', duration: 0.35,
     }, 0.65);
 }
@@ -341,11 +314,10 @@ function initStartupsStacking(lenis) {
     // Stagger internal elements of incoming card
     const title = card.querySelector('.featured-project-card-title');
     const tagline = card.querySelector('.featured-project-card-tagline');
-    const desc = card.querySelector('.featured-project-card-description');
     const img = card.querySelector('.featured-project-card-img');
 
-    if (title || tagline || desc || img) {
-      tl.fromTo([title, tagline, desc, img].filter(Boolean), {
+    if (title || tagline || img) {
+      tl.fromTo([title, tagline, img].filter(Boolean), {
         y: 35, opacity: 0,
       }, {
         y: 0, opacity: 1, stagger: 0.08, duration: 0.6, ease: 'power2.out',
@@ -478,11 +450,11 @@ function initSpotlightAnimation() {
     });
   }
 
-  // Pin section and track scroll progress to update active project
+  // Pin section and track scroll progress to update active project (faster scroll speed)
   const pinTrigger = ScrollTrigger.create({
     trigger: section,
     start: 'top top',
-    end: () => `+=${window.innerHeight * (total - 1) * 0.9}`,
+    end: () => `+=${window.innerHeight * (total - 1) * 0.5}`,
     pin: true,
     scrub: true,
     anticipatePin: 1,
@@ -498,109 +470,269 @@ function initSpotlightAnimation() {
   // Initial State: First project active
   setActiveReel(0);
 
-  // Click on Project Title smoothly scrolls directly to that project
+  // Click & Touch on Project Title smoothly scrolls & updates visual immediately
   titleItems.forEach((btn, idx) => {
-    btn.addEventListener('click', () => {
+    const handleSelect = () => {
+      setActiveReel(idx);
       const targetP = (idx + 0.15) / total;
       const targetY = pinTrigger.start + targetP * (pinTrigger.end - pinTrigger.start);
       if (window.lenis) window.lenis.scrollTo(targetY);
       else window.scrollTo({ top: targetY, behavior: 'smooth' });
+    };
+
+    btn.addEventListener('click', handleSelect);
+    btn.addEventListener('touchstart', handleSelect, { passive: true });
+  });
+
+  // Touch Swipe Support on the Cinematic Reel Media Stage
+  const mediaStage = section.querySelector('.cinematic-reel__inner');
+  if (mediaStage) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+    mediaStage.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    mediaStage.addEventListener('touchend', (e) => {
+      if (e.changedTouches && e.changedTouches[0]) {
+        const diffX = e.changedTouches[0].clientX - touchStartX;
+        const diffY = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(diffX) > 35 || Math.abs(diffY) > 40) {
+          if ((diffX < -35 || diffY < -40) && activeIndex < total - 1) {
+            const nextIdx = activeIndex + 1;
+            setActiveReel(nextIdx);
+            const targetP = (nextIdx + 0.15) / total;
+            const targetY = pinTrigger.start + targetP * (pinTrigger.end - pinTrigger.start);
+            if (window.lenis) window.lenis.scrollTo(targetY);
+            else window.scrollTo({ top: targetY, behavior: 'smooth' });
+          } else if ((diffX > 35 || diffY > 40) && activeIndex > 0) {
+            const prevIdx = activeIndex - 1;
+            setActiveReel(prevIdx);
+            const targetP = (prevIdx + 0.15) / total;
+            const targetY = pinTrigger.start + targetP * (pinTrigger.end - pinTrigger.start);
+            if (window.lenis) window.lenis.scrollTo(targetY);
+            else window.scrollTo({ top: targetY, behavior: 'smooth' });
+          }
+        }
+      }
+    }, { passive: true });
+  }
+}
+
+function initContentCreationAnimation() {
+  const section = document.getElementById('stage-growing');
+  if (!section) return;
+
+  const intro = section.querySelector('.stage-intro');
+  const ccHeader = section.querySelector('.content-creation-header');
+  const cards = section.querySelectorAll('.expandable-card');
+
+  if (intro) {
+    gsap.from(intro.children, {
+      y: 40,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.85,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: intro,
+        start: 'top 85%',
+        toggleActions: 'play none none reverse',
+      },
     });
+  }
+
+  if (ccHeader) {
+    gsap.from(ccHeader.children, {
+      y: 30,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.8,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: ccHeader,
+        start: 'top 85%',
+        toggleActions: 'play none none reverse',
+      },
+    });
+  }
+
+  if (cards.length) {
+    gsap.from(cards, {
+      y: 50,
+      opacity: 0,
+      scale: 0.94,
+      stagger: 0.12,
+      duration: 0.9,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#expandable-cards-container',
+        start: 'top 82%',
+        toggleActions: 'play none none reverse',
+      },
+    });
+  }
+}
+
+
+
+function initMarketingSectionAnimation() {
+  const section = document.getElementById('stage-marketing');
+  if (!section) return;
+
+  const cards = section.querySelectorAll('.marketing-card');
+  if (!cards.length) return;
+
+  gsap.from(cards, {
+    y: 50,
+    opacity: 0,
+    stagger: 0.15,
+    duration: 0.9,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: section,
+      start: 'top 80%',
+      toggleActions: 'play none none reverse',
+    },
   });
 }
 
-function initStageRevealAnimations() {
-  gsap.utils.toArray('.stage-intro').forEach((intro) => {
-    gsap.from(intro.children, {
-      y: 50, opacity: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out',
-      scrollTrigger: { trigger: intro, start: 'top 85%', toggleActions: 'play none none reverse' },
-    });
-  });
+function initScaleSectionAnimation() {
+  const section = document.getElementById('stage-scale');
+  if (!section) return;
 
-  // Stage 02: Growing — Content Creation & Marketing Cards
-  gsap.utils.toArray('.growing-card').forEach((card) => {
-    const textEls = card.querySelectorAll('.growing-card__eyebrow, .growing-card__title, .growing-card__tagline, .growing-card__desc, .growing-card__tags');
-    const mediaStage = card.querySelector('.growing-card__media-stage');
-    const layer1 = card.querySelector('.growing-card__parallax-layer--1');
-    const layer2 = card.querySelector('.growing-card__parallax-layer--2');
-    const layer3 = card.querySelector('.growing-card__parallax-layer--3');
+  const cards = section.querySelectorAll('.scale-card');
+  cards.forEach((card, i) => {
+    const isEven = i % 2 === 0;
+    const text = card.querySelector('.scale-card__text');
+    const interactive = card.querySelector('.scale-card__interactive') || card.querySelector('.scale-card__media');
 
-    // 1. Text Entrance Animation (Line-by-line stagger)
-    if (textEls.length) {
-      textEls.forEach((el) => { el.style.willChange = 'transform, opacity'; });
-      gsap.fromTo(
-        textEls,
-        { y: 35, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          stagger: 0.1,
-          duration: 0.85,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 82%',
-            toggleActions: 'play none none reverse',
-          },
-          onComplete: () => {
-            textEls.forEach((el) => { el.style.willChange = 'auto'; });
-          },
-        }
-      );
-    }
-
-    // 2. Media Entrance Animation
-    if (mediaStage) {
-      mediaStage.style.willChange = 'transform, opacity';
-      gsap.fromTo(
-        mediaStage,
-        { scale: 0.94, opacity: 0 },
-        {
-          scale: 1,
-          opacity: 1,
-          duration: 0.9,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 82%',
-            toggleActions: 'play none none reverse',
-          },
-          onComplete: () => {
-            mediaStage.style.willChange = 'auto';
-          },
-        }
-      );
-    }
-
-    // 3. Scroll-Linked Overlapping Parallax (multi-speed 2D depth)
-    const parallaxTl = gsap.timeline({
+    const tl = gsap.timeline({
       scrollTrigger: {
         trigger: card,
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: 0.8,
+        start: 'top 80%',
+        toggleActions: 'play none none reverse',
       },
     });
 
-    if (layer1) {
-      parallaxTl.fromTo(layer1, { y: 25 }, { y: -35, ease: 'none' }, 0);
+    tl.from(card, {
+      y: 40,
+      opacity: 0,
+      duration: 0.85,
+      ease: 'power3.out',
+    });
+
+    if (text) {
+      tl.from(text.children, {
+        y: 20,
+        opacity: 0,
+        stagger: 0.06,
+        duration: 0.6,
+        ease: 'power2.out',
+      }, '-=0.5');
     }
-    if (layer2) {
-      parallaxTl.fromTo(layer2, { y: -30 }, { y: 42, ease: 'none' }, 0);
-    }
-    if (layer3) {
-      parallaxTl.fromTo(layer3, { y: 20 }, { y: -22, ease: 'none' }, 0);
+
+    if (interactive) {
+      tl.from(interactive, {
+        scale: 0.96,
+        opacity: 0,
+        duration: 0.75,
+        ease: 'power2.out',
+      }, '-=0.4');
     }
   });
 }
 
-function initPipelineReveal() {
-  const section = document.getElementById('growth-pipeline');
-  if (!section) return;
 
-  gsap.from('.growth-pipeline__header > *', {
-    y: 50, opacity: 0, stagger: 0.1, duration: 0.9, ease: 'power3.out',
-    scrollTrigger: { trigger: section, start: 'top 85%', toggleActions: 'play none none reverse' },
+
+// ─── Growth Pipeline: Pinned Horizontal Slide-In (5 Steps) ───────
+function initPipelineSlideAnimation(lenis) {
+  const stage = document.getElementById('growth-pipeline');
+  const slides = gsap.utils.toArray('#growth-pipeline .pipeline-slide-item');
+  const dots = document.querySelectorAll('#growth-pipeline .pipeline-progress__dot');
+  if (!stage || !slides.length) return;
+
+  const totalSlides = slides.length;
+
+  // Set initial positions: slide 0 visible, slides 1..N at xPercent 100
+  slides.forEach((slide, i) => {
+    if (i === 0) {
+      gsap.set(slide, { xPercent: 0, zIndex: 1 });
+    } else {
+      gsap.set(slide, { xPercent: 100, zIndex: i + 1 });
+    }
+  });
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: stage,
+      start: 'top top',
+      end: () => `+=${(totalSlides - 1) * window.innerHeight * 1.3}`,
+      pin: true,
+      scrub: 0.8,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        const p = self.progress;
+        const activeIdx = Math.min(totalSlides - 1, Math.max(0, Math.round(p * (totalSlides - 1))));
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('is-active', idx === activeIdx);
+          dot.classList.toggle('is-complete', idx < activeIdx);
+        });
+      },
+    },
+  });
+
+  slides.forEach((slide, i) => {
+    if (i === 0) return;
+
+    const prevSlide = slides[i - 1];
+    const prevCard = prevSlide.querySelector('.pipeline-card');
+
+    // Current slide slides in smoothly from the right
+    tl.to(slide, {
+      xPercent: 0,
+      ease: 'none',
+      duration: 1,
+    });
+
+    // Previous slide scales down and dims slightly
+    if (prevCard) {
+      tl.to(prevCard, {
+        scale: 0.94,
+        opacity: 0.35,
+        ease: 'none',
+        duration: 1,
+      }, '<');
+    }
+
+    // Stagger inner elements of incoming card
+    const elementsToStagger = slide.querySelectorAll(
+      '.pipeline-card__roadmap, .pipeline-card__heading-group, .pipeline-card__desc, .pipeline-card__focus-area, .pipeline-card__milestone-bar, .pipeline-card__image'
+    );
+
+    if (elementsToStagger.length) {
+      tl.fromTo(elementsToStagger, {
+        y: 25, opacity: 0,
+      }, {
+        y: 0, opacity: 1, stagger: 0.07, duration: 0.55, ease: 'power2.out',
+      }, '<+=0.18');
+    }
+  });
+
+  // Clicking dots smoothly scrolls directly to that step
+  dots.forEach((dot, idx) => {
+    dot.addEventListener('click', () => {
+      const pinTrigger = tl.scrollTrigger;
+      if (!pinTrigger) return;
+      const targetP = idx / (totalSlides - 1);
+      const targetY = pinTrigger.start + targetP * (pinTrigger.end - pinTrigger.start);
+      if (lenis) lenis.scrollTo(targetY, { duration: 1.2 });
+      else window.scrollTo({ top: targetY, behavior: 'smooth' });
+    });
   });
 }
 
@@ -690,14 +822,15 @@ function initAiSectionAnimations() {
 
 function tintPinSpacers() {
   const bgById = {
-    'journey': 'linear-gradient(180deg, #faf9f7 0%, #f4f0ff 50%, #ede7fc 100%)',
+    'hero': '#07040d',
     'manifesto-card-1': 'linear-gradient(135deg, #6220d9 0%, #7c3aed 50%, #965cfd 100%)',
     'stage-startups': '#faf9f7',
     'manifesto-card-2': 'linear-gradient(135deg, #6220d9 0%, #7c3aed 50%, #965cfd 100%)',
     'video-reel-slide-stage': '#faf9f7',
-    'manifesto-card-3': 'linear-gradient(135deg, #6220d9 0%, #7c3aed 50%, #965cfd 100%)',
     'spotlight-section': '#faf9f7',
-    'manifesto-card-4': 'linear-gradient(135deg, #6220d9 0%, #7c3aed 50%, #965cfd 100%)',
+    'manifesto-card-3': 'linear-gradient(135deg, #6220d9 0%, #7c3aed 50%, #965cfd 100%)',
+    'growth-pipeline': '#faf9f7',
+    'manifesto-card-4': 'linear-gradient(135deg, #430fa8 0%, #5e1fd3 50%, #834bf5 100%)',
   };
 
   document.querySelectorAll('.pin-spacer').forEach((spacer) => {

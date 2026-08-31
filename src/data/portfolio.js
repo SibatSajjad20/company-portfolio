@@ -185,10 +185,18 @@ export const stages = [
 ];
 
 export const manifestoQuotes = {
-  stage1: 'An idea becomes a brand.',
-  stage1Sub: 'A brand creates momentum.',
-  stage2: 'Momentum creates growth.',
-  stage3: 'Growth creates complexity.',
+  step1Badge: 'STEP 1 — DEFINE & BUILD',
+  step1: 'An idea becomes a brand.',
+  step1Sub: 'Turning an unshaped idea into a business people can see, understand, and trust.',
+  step2Badge: 'STEP 2 — GROW & ENGAGE',
+  step2: 'A brand creates momentum.',
+  step2Sub: 'From being visible in the market to becoming the business people choose.',
+  step3Badge: 'STEP 3 — SCALE',
+  step3: 'Momentum creates growth.',
+  step3Sub: 'Building the systems and velocity that compound early momentum into category leadership.',
+  step4Badge: 'AUTOMATE & SCALE',
+  step4: 'Growth creates complexity.',
+  step4Sub: 'We engineer custom AI systems and automated workflows that multiply operational leverage.',
   closing: "We've built for businesses at every stage of the journey.",
 };
 
@@ -196,10 +204,8 @@ export const capabilities = {
   startups: [
     {
       id: 'consultancy',
-      title: 'Consultancy & Strategy',
-      tagline: 'Turning unshaped ideas into clear market direction.',
-      manifestoCallout: 'Define the core proposition.',
-      subtext: 'We work directly with founders to crystallize market positioning, target audience gravity, and architectural roadmaps that turn vision into tangible traction.',
+      title: 'CONSULTANCY',
+      tagline: 'Turning ideas into direction.',
       items: [
         { name: 'Creative Direction', video: '/MP4/aetrius-reel-01-1.mp4', image: '/WEBP/Artboard-1.png.webp', type: 'video' },
         { name: 'Strategy Board', image: '/WEBP/Artboard-1.png.webp', type: 'image' },
@@ -207,10 +213,8 @@ export const capabilities = {
     },
     {
       id: 'branding',
-      title: 'Brand Design & Identity',
-      tagline: 'Giving the business an undeniable identity people remember.',
-      manifestoCallout: 'An idea becomes a brand.',
-      subtext: 'Comprehensive visual systems, premium typographic palettes, and dynamic motion guidelines that build immediate brand equity and consumer trust.',
+      title: 'BRANDING',
+      tagline: 'Giving the business an identity.',
       items: [
         { name: 'Brand Film & Identity', video: '/MP4/Scene-2.mp4', image: '/WEBP/New-Elegant.png.webp', type: 'video' },
         { name: 'Elegant Brand System', image: '/WEBP/New-Elegant.png.webp', type: 'image' },
@@ -218,10 +222,8 @@ export const capabilities = {
     },
     {
       id: 'online-presence',
-      title: 'Product & Digital Platforms',
-      tagline: 'Engineering high-converting digital flagships and applications.',
-      manifestoCallout: 'Build the flagship touchpoint.',
-      subtext: 'High-performance web architecture, fluid animations, and intuitive UI/UX design engineered to convert visitors into loyal customers and partners.',
+      title: 'ONLINE PRESENCE',
+      tagline: 'Creating a digital presence people can discover and trust.',
       items: [
         { name: 'ZEM Digital Ecosystem', video: '/optimized/home-premium/videos/frame-2147258064-cinematic.mp4', image: '/WEBP/zem-web.jpg.webp', type: 'video' },
         { name: 'Portfolio Experience', image: '/WEBP/pf-web.jpg.webp', type: 'image' },
@@ -229,84 +231,139 @@ export const capabilities = {
     },
     {
       id: 'strategy-funnels',
-      title: 'Motion & Growth Funnels',
-      tagline: 'Creating momentum and scalable acquisition pathways.',
-      manifestoCallout: 'A brand creates momentum.',
-      subtext: 'High-energy commercial motion, narrative video campaigns, and optimized conversion funnels that drive measurable audience velocity and sales.',
+      title: 'BUSINESS CONTENT, MARKETING STRATEGY & FUNNELS',
+      tagline: 'Building the foundation for reaching the right people.',
       items: [
         { name: 'Campaign Motion Reel', video: '/MP4/reel-02-2.mp4', image: '/WEBP/4.png.webp', type: 'video' },
         { name: 'Launch Motion Series', video: '/MP4/reel-15.mp4', image: '/WEBP/5.png.webp', type: 'video' },
       ],
     },
   ],
-  growing: [
-    {
-      id: 'content-creation',
-      title: 'Content Creation',
-      tagline: 'Giving brands something worth seeing.',
-      eyebrow: '01 · Creative Production',
-      subtext: 'Social content engines, campaign storytelling, visual design, and high-impact brand creative that capture attention and build authority.',
-      tags: ['Brand Narrative', 'Creative Direction', 'Social Production', 'Visual Storytelling'],
-      items: [
-        { name: 'Social Content Engine', image: '/WEBP/new-broc-2-600x420.jpg.webp', type: 'image' },
-        { name: 'Creative Visuals', image: '/WEBP/Artboard-1-copy-6.png.webp', type: 'image' },
-        { name: 'Brand Aesthetic Systems', image: '/WEBP/New-Elegant.png.webp', type: 'image' },
-      ],
-    },
-    {
-      id: 'video-production',
-      title: 'Video Production',
-      tagline: 'Commercials · Brand Films · Social Videos · Product Videos',
-      items: [
-        { name: 'Aetrius Reel', video: '/MP4/aetrius-reel-01-1.mp4', type: 'video' },
-        { name: 'Campaign Reel', video: '/MP4/reel-02-2.mp4', type: 'video' },
-        { name: 'Brand Reel', video: '/MP4/reel-04.mp4', type: 'video' },
-        { name: 'Product Film', video: '/MP4/reel-15.mp4', type: 'video' },
-        { name: 'Social Reel', video: '/MP4/reel.mp4', type: 'video' },
-      ],
-    },
-    {
-      id: 'marketing',
-      title: 'Marketing',
-      tagline: 'Putting businesses in front of the right people.',
-      eyebrow: '02 · Growth & Acquisition',
-      subtext: 'Strategic conversion funnels, targeted media distribution, and high-velocity acquisition campaigns engineered to turn attention into pipeline and revenue.',
-      tags: ['Acquisition Architecture', 'Growth Funnels', 'Motion Campaigns', 'Performance Creative'],
-      items: [
-        { name: 'Campaign Architecture', image: '/WEBP/4.png.webp', type: 'image' },
-        { name: 'Performance Growth Series', image: '/WEBP/5.png.webp', type: 'image' },
-        { name: 'Conversion Touchpoint', image: '/WEBP/new-broc-2-768x538.jpg.webp', type: 'image' },
-      ],
-    },
-  ],
-  established: [
-    {
-      id: 'automation',
-      title: 'Automation',
-      tagline: 'Making the business work smarter.',
-      items: [
-        { name: 'Systems Design', image: '/WEBP/Pixel_Working_03-1024x1024.png.webp', type: 'image' },
-        { name: 'Workflow Build', image: '/WEBP/Artboard-1.png.webp', type: 'image' },
-      ],
-    },
-    {
-      id: 'ai-engineering',
-      title: 'AI Engineering',
-      tagline: 'Building intelligence into the way businesses work.',
-      items: [
-        { name: 'AI Solutions', image: '/WEBP/Pixel_Working_03-768x768.png.webp', type: 'image' },
-        { name: 'Intelligence Layer', image: '/WEBP/logo-colored.png.webp', type: 'image' },
-      ],
-    },
-  ],
 };
 
+export const contentCreationCards = [
+  {
+    id: 'cc-1',
+    title: 'Social Content',
+    category: '01 · Engagement',
+    tagline: 'Social Content · Photography · Visual Storytelling',
+    image: '/WEBP/new-broc-2-600x420.jpg.webp',
+  },
+  {
+    id: 'cc-2',
+    title: 'Creative Design',
+    category: '02 · Brand Identity',
+    tagline: 'Creative Design · Brand Aesthetics · Campaign Assets',
+    image: '/WEBP/Artboard-1-copy-6.png.webp',
+  },
+  {
+    id: 'cc-3',
+    title: 'Visual Storytelling',
+    category: '03 · Narrative',
+    tagline: 'Visual Design · Narrative Video · Art Direction',
+    image: '/WEBP/New-Elegant.png.webp',
+  },
+];
+
+export const marketingCapabilities = [
+  {
+    id: 'digital-marketing',
+    title: 'DIGITAL MARKETING',
+    tagline: 'Reaching audiences where they spend their attention.',
+    badge: '⚡ Real-time Reach & Performance',
+    channels: ['Meta Ads', 'Google Ads', 'TikTok Ads', 'LinkedIn Ads', 'SEO', 'Digital Campaigns'],
+    image: '/WEBP/4.png.webp',
+    video: '/MP4/reel-02-2.mp4',
+    type: 'video',
+  },
+  {
+    id: 'traditional-marketing',
+    title: 'TRADITIONAL MARKETING',
+    tagline: 'Taking the message beyond the screen.',
+    badge: '🏛️ Physical Presence & Tangible Trust',
+    channels: ['Print & Collateral', 'OOH & Billboards', 'Packaging Design', 'Editorial & Publications', 'Event Activations', 'Direct Marketing'],
+    image: '/WEBP/new-broc-2-768x538.jpg.webp',
+    type: 'image',
+  },
+];
+
+export const scaleCapabilities = [
+  {
+    id: 'automation',
+    title: 'AUTOMATION',
+    tagline: 'Making the business work smarter.',
+    items: [
+      { name: 'Systems Design', image: '/WEBP/Pixel_Working_03-1024x1024.png.webp', type: 'image' },
+      { name: 'Workflow Build', image: '/WEBP/Artboard-1.png.webp', type: 'image' },
+    ],
+  },
+  {
+    id: 'ai-engineering',
+    title: 'AI ENGINEERING',
+    tagline: 'Building intelligence into the way businesses work.',
+    items: [
+      { name: 'AI Solutions', image: '/WEBP/Pixel_Working_03-768x768.png.webp', type: 'image' },
+      { name: 'Intelligence Layer', image: '/WEBP/logo-colored.png.webp', type: 'image' },
+    ],
+  },
+];
+
 export const growthPipeline = [
-  { label: 'Visibility', desc: 'Being seen by the right audience', image: '/WEBP/pf-web.jpg.webp' },
-  { label: 'Interest', desc: 'Capturing attention with compelling work', image: '/WEBP/4.png.webp' },
-  { label: 'Leads', desc: 'Turning attention into action', image: '/WEBP/new-broc-2-768x538.jpg.webp' },
-  { label: 'Sales', desc: 'The outcome — not our service, your result', image: '/WEBP/5.png.webp' },
-  { label: 'Growth', desc: 'Momentum that compounds', image: '/WEBP/zem-web.jpg.webp' },
+  {
+    step: '01',
+    phase: 'Phase 01 · Discovery',
+    label: 'Visibility',
+    tagline: 'Being seen by the right audience.',
+    desc: 'Cutting through digital noise with high-impact creative positioning that puts your brand directly in front of high-intent decision makers.',
+    focusPoints: ['Brand Presence', 'Strategic Discovery', 'Audience Gravity', 'Visual Cut-Through'],
+    objective: 'Establish undeniable category presence and high-intent impressions.',
+    nextStep: 'Interest',
+    image: '/WEBP/pf-web.jpg.webp',
+  },
+  {
+    step: '02',
+    phase: 'Phase 02 · Engagement',
+    label: 'Interest',
+    tagline: 'Capturing attention with compelling work.',
+    desc: 'Transforming passive impressions into active fascination through cinematic storytelling, high-fidelity design, and undeniable value propositions.',
+    focusPoints: ['Cinematic Storytelling', 'Value Articulation', 'Creative Authority', 'Audience Retention'],
+    objective: 'Hold audience attention and build deep consideration.',
+    nextStep: 'Leads',
+    image: '/WEBP/4.png.webp',
+  },
+  {
+    step: '03',
+    phase: 'Phase 03 · Conversion',
+    label: 'Leads',
+    tagline: 'Turning attention into action.',
+    desc: 'Engineering intuitive digital funnels, interactive experiences, and high-converting touchpoints that seamlessly turn engaged prospects into inbound pipeline.',
+    focusPoints: ['Conversion Funnels', 'Flagship UI/UX', 'Inbound Flow', 'Intent Capture'],
+    objective: 'Convert audience fascination into qualified, actionable demand.',
+    nextStep: 'Sales',
+    image: '/WEBP/new-broc-2-768x538.jpg.webp',
+  },
+  {
+    step: '04',
+    phase: 'Phase 04 · Realization',
+    label: 'Sales',
+    tagline: 'The outcome — not our service, your result.',
+    desc: 'The natural commercial output when positioning, creative velocity, and conversion architecture operate in perfect alignment.',
+    focusPoints: ['Revenue Velocity', 'Offer Resonance', 'Commercial Close', 'Pipeline Momentum'],
+    objective: 'Translate pipeline velocity directly into compounding bottom-line revenue.',
+    nextStep: 'Growth',
+    image: '/WEBP/5.png.webp',
+  },
+  {
+    step: '05',
+    phase: 'Phase 05 · Compounding',
+    label: 'Growth',
+    tagline: 'Momentum that compounds.',
+    desc: 'Deploying automated systems, AI operational leverage, and continuous optimization engines that scale category leadership sustainably.',
+    focusPoints: ['AI Automation', 'Scale Engines', 'Category Leadership', 'Operational Leverage'],
+    objective: 'Compound early wins into enduring category dominance and market leadership.',
+    nextStep: 'Category Dominance',
+    image: '/WEBP/zem-web.jpg.webp',
+  },
 ];
 
 export const aiTouchpoints = [

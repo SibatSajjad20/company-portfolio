@@ -20,86 +20,76 @@
   </div>
 
   <main id="main">
-    <!-- Hero Section — Cinematic Video Background, Centered Typography & Glass Action Bar -->
-    <section class="hero" id="hero" aria-label="Introduction">
+    <!-- Hero Section -->
+    <section class="hero" id="hero" aria-label="Hero Introduction">
       <!-- HTML5 Background Video -->
       <div class="hero-video-wrapper">
         <video class="hero-video" src="/MP4/Scene-2.mp4" poster="/WEBP/pf-web.jpg.webp" preload="auto" muted playsinline autoplay loop></video>
       </div>
 
-      <!-- Heavy Radial Gradient Vignette Overlay -->
+      <!-- Radial Gradient Vignette Overlay -->
       <div class="hero-vignette-overlay" aria-hidden="true"></div>
 
-      <!-- Centered Dynamic Typography & Glass Action Bar Container -->
+      <!-- Hero Centered Content -->
       <div class="hero-centered-content">
-        <!-- Eyebrow Badge -->
-        <div class="hero-eyebrow-wrap">
-          <span class="hero-eyebrow">Design · Engineering · Intelligence</span>
-        </div>
+        <!-- Scene 1: Initial Hero Intro -->
+        <div class="hero-scene hero-scene--intro" id="hero-scene-intro">
+          <h1 class="hero-headline hero-headline--intro">
+            We build what <span class="hero-accent">businesses</span> become.
+          </h1>
 
-        <!-- Oversized Elegant Headline (Word-by-word overflow-hidden reveal) -->
-        <h1 class="hero-headline" aria-label="We build what businesses become.">
-          <span class="hero-word-wrap"><span class="hero-word">We</span></span>
-          <span class="hero-word-wrap"><span class="hero-word">build</span></span>
-          <span class="hero-word-wrap"><span class="hero-word">what</span></span>
-          <span class="hero-word-wrap"><span class="hero-word hero-word--accent">businesses</span></span>
-          <span class="hero-word-wrap"><span class="hero-word">become.</span></span>
-        </h1>
-
-        <!-- Subheadline -->
-        <p class="hero-subheadline">
-          The design and engineering studio for visionary founders and market-defining brands. From initial brand gravity to high-converting platforms and autonomous AI systems.
-        </p>
-
-        <!-- The "Glass" Action Bar -->
-        <div class="hero-glass-bar" role="group" aria-label="Hero Actions">
-          <a href="#journey" class="hero-glass-btn hero-glass-btn--primary" id="hero-explore-btn">
-            <span>Explore the Journey</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
-          <a href="#closing" class="hero-glass-btn hero-glass-btn--secondary" id="hero-contact-btn">
-            <span>Start a Project</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Centered Trusted by Ambitious Brands + Infinite Looping Logos Marquee at Bottom of Hero -->
-      <div class="hero-brands-section">
-        <p class="hero-logos-eyebrow">Trusted by ambitious brands</p>
-        <div class="hero-logos-marquee" id="hero-logos-marquee">
-          <div class="hero-logos-track" id="hero-logos-track"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Where are you in the journey? — Horizontal Progress Stepper (Preserved & Enhanced) -->
-    <section class="journey-intro" id="journey" aria-label="The Journey — Business Stages">
-      <div class="journey-intro__sticky">
-        <header class="journey-intro__header">
-          <span class="type-eyebrow">The Evolution Pathway</span>
-          <h2 class="journey-intro__title">Where are you in the <span class="accent">journey</span>?</h2>
-          
-          <!-- Horizontal Timeline Progress Bar -->
-          <div class="journey-timeline" id="journey-timeline" role="tablist" aria-label="Journey Milestones">
-            <div class="journey-timeline__bar-bg" aria-hidden="true">
-              <div class="journey-timeline__bar-fill" id="journey-stepper-fill"></div>
-            </div>
-            <div class="journey-timeline__nodes" id="journey-stepper-nav"></div>
+          <!-- Glass Action Bar -->
+          <div class="hero-glass-bar" role="group" aria-label="Hero Actions">
+            <a href="#hero-scene-journey" class="hero-glass-btn hero-glass-btn--primary" id="hero-explore-btn">
+              <span>EXPLORE THE JOURNEY</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a href="#closing" class="hero-glass-btn hero-glass-btn--secondary" id="hero-contact-btn">
+              <span>START A PROJECT</span>
+            </a>
           </div>
-        </header>
+        </div>
 
-        <!-- Dynamic Open Step Layout (Big Step 01, Step 02, Step 03 numbers, deliverables, metrics, narrative) -->
-        <div class="journey-stage-display" id="journey-stage-container">
-          <div class="journey-open-steps" id="journey-steps-grid"></div>
+        <!-- Scene 2: Journey Stage Selector -->
+        <div class="hero-scene hero-scene--journey" id="hero-scene-journey" aria-label="Where are you in the journey?">
+          <h2 class="hero-headline hero-headline--journey">
+            Where are you in the <span class="hero-accent">journey</span>?
+          </h2>
+
+          <!-- 3 Stages with Bold Background and Small Size -->
+          <div class="hero-stages-bold" role="group" aria-label="Journey Stages">
+            <a href="#manifesto-card-1" class="hero-stage-card" id="hero-stage-1-card">
+              <span class="hero-stage-card__tag">STAGE 01</span>
+              <div class="hero-stage-card__info">
+                <span class="hero-stage-card__title">STARTUPS</span>
+                <span class="hero-stage-card__sub">— Define &amp; Build</span>
+              </div>
+            </a>
+
+            <a href="#manifesto-card-2" class="hero-stage-card" id="hero-stage-2-card">
+              <span class="hero-stage-card__tag">STAGE 02</span>
+              <div class="hero-stage-card__info">
+                <span class="hero-stage-card__title">GROWING BUSINESSES</span>
+                <span class="hero-stage-card__sub">— Grow &amp; Engage</span>
+              </div>
+            </a>
+
+            <a href="#manifesto-card-3" class="hero-stage-card" id="hero-stage-3-card">
+              <span class="hero-stage-card__tag">STAGE 03</span>
+              <div class="hero-stage-card__info">
+                <span class="hero-stage-card__title">ESTABLISHED &amp; LARGE</span>
+                <span class="hero-stage-card__sub">— Scale</span>
+              </div>
+            </a>
+          </div>
         </div>
       </div>
     </section>
-
-    <!-- Purple Manifesto Card 01: STEP 1 — Define & Build -->
+        <!-- Purple Manifesto Card 01: STEP 1 — Define & Build -->
     <div class="manifesto-card" id="manifesto-card-1" aria-label="Manifesto 01">
       <div class="manifesto-card__panel"></div>
+      <span class="manifesto-card__step">STEP 1 — DEFINE &amp; BUILD</span>
       <div class="manifesto-card__text">
-        <span class="manifesto-card__step">STEP 1 — Define &amp; Build</span>
         <h2 class="manifesto-card__quote">"An idea becomes a brand."</h2>
         <p class="manifesto-card__sub">Turning an unshaped idea into a business people can see, understand, and trust.</p>
       </div>
@@ -113,74 +103,45 @@
     <!-- Purple Manifesto Card 02: STEP 2 — Grow & Engage -->
     <div class="manifesto-card" id="manifesto-card-2" aria-label="Manifesto 02">
       <div class="manifesto-card__panel"></div>
+      <span class="manifesto-card__step">STEP 2 — GROW &amp; ENGAGE</span>
       <div class="manifesto-card__text">
-        <span class="manifesto-card__step">STEP 2 — Grow &amp; Engage</span>
         <h2 class="manifesto-card__quote">"A brand creates momentum."</h2>
         <p class="manifesto-card__sub">From being visible in the market to becoming the business people choose.</p>
       </div>
     </div>
 
-    <!-- Stage 02: Growing Businesses — Content Creation & Marketing -->
-    <section class="stage stage--growing" id="stage-growing" data-stage="growing" aria-label="02 Growing Businesses — Content Creation & Marketing">
+    <!-- Stage 02: Content & Marketing Strategy -->
+    <section class="stage stage--growing" id="stage-growing" data-stage="growing" aria-label="02 Growing Businesses — Content &amp; Marketing Strategy">
       <div class="stage-intro stage-intro--growing">
-        <span class="stage-intro__num">02 · Expansion</span>
-        <h2 class="stage-intro__title">Content Creation &amp; Marketing</h2>
-        <p class="stage-intro__desc">High-impact content engines, strategic campaigns, and conversion architecture that build market gravity.</p>
+        <h2 class="stage-intro__title">Content &amp; Marketing Strategy</h2>
       </div>
 
-      <!-- Horizontal Editorial Showcase Cards -->
-      <div class="growing-showcase" id="growing-content-block">
-        <div class="growing-showcase__inner" id="growing-cards-container"></div>
+      <!-- CONTENT CREATION: Expandable Cards Component -->
+      <div class="content-creation-section" id="content-creation-block">
+        <div class="content-creation-header">
+          <p class="content-creation-tagline">Giving brands something worth seeing.</p>
+        </div>
+        <!-- 3 Expandable Cards (equal size on load, hover expands) -->
+        <div class="expandable-cards" id="expandable-cards-container"></div>
       </div>
     </section>
 
-    <!-- Stage 02 Pinned Full-Screen Horizontal Slide-In Video Reel Stage (4 Videos) -->
+    <!-- Stage 02 Pinned Full-Screen Horizontal Video Reel Stage (4 Videos) -->
     <section class="video-slide-stage" id="video-reel-slide-stage" aria-label="Commercials and Brand Films Showcase">
       <div class="video-slide-header">
         <h3 class="video-slide-title">Commercials · Brand Films · Social Videos</h3>
-        <p class="video-slide-subtitle">Scroll to explore our featured commercial and social film productions</p>
       </div>
       <div class="video-slide-track" id="video-slide-track">
         <!-- Injected dynamically with 4 full-screen video slides -->
       </div>
     </section>
 
-    <!-- Purple Manifesto Card 03: STEP 3 — Scale -->
-    <div class="manifesto-card" id="manifesto-card-3" aria-label="Manifesto 03">
-      <div class="manifesto-card__panel"></div>
-      <div class="manifesto-card__text">
-        <span class="manifesto-card__step">STEP 3 — Scale</span>
-        <h2 class="manifesto-card__quote">"Momentum creates growth."</h2>
-        <p class="manifesto-card__sub">Building the systems and velocity that compound early momentum into category leadership.</p>
-      </div>
-    </div>
-
-    <!-- Growth Pipeline — horizontal story scroll -->
-    <section class="growth-pipeline" id="growth-pipeline" aria-label="The Growth Journey">
-      <header class="growth-pipeline__header">
-        <h2 class="growth-pipeline__title">The Growth Journey</h2>
-        <p class="growth-pipeline__subtitle">From visibility to growth — sales is the outcome, the work creates the journey.</p>
-      </header>
-      <div class="pipeline-scroll" id="pipeline-scroll">
-        <div class="pipeline-scroll__content" id="pipeline-content"></div>
-      </div>
-      <div class="pipeline-progress" id="pipeline-dots" aria-hidden="true"></div>
-    </section>
-
-    <!-- Cinematic Reel Showcase — Full-Bleed Sticky Scroll -->
+    <!-- Featured Production — Cinematic Reel Showcase with Scroll Slide In -->
     <section class="cinematic-reel" id="spotlight-section" aria-label="Cinematic Reel Showcase">
       <div class="cinematic-reel__sticky">
         <div class="cinematic-reel__inner">
-          <!-- Ambient Background Diffuse Glow -->
           <div class="cinematic-reel__bg-glow" aria-hidden="true"></div>
-
-          <!-- Full-Bleed / Massive Media Stage on the Right -->
           <div class="cinematic-reel__media-stage" id="cinematic-reel-media"></div>
-
-          <!-- Left Gradient Overlay for Ultimate Text Readability -->
-          <div class="cinematic-reel__gradient-mask" aria-hidden="true"></div>
-
-          <!-- Foreground Left Side: Massive Stacked Project Titles -->
           <div class="cinematic-reel__foreground">
             <div class="cinematic-reel__header">
               <span class="type-eyebrow cinematic-reel__eyebrow">Featured Production</span>
@@ -191,15 +152,49 @@
       </div>
     </section>
 
-    <!-- Purple Manifesto Card 04: Automate & Scale (No 'Step 3' text) -->
+    <!-- Marketing Stage: Digital Marketing & Traditional Marketing -->
+    <section class="stage stage--marketing" id="stage-marketing" aria-label="Marketing Showcase">
+      <div class="marketing-showcase" id="marketing-cards-container"></div>
+    </section>
+
+    <!-- Purple Manifesto Card 03: STEP 3 — Scale -->
+    <div class="manifesto-card" id="manifesto-card-3" aria-label="Manifesto 03">
+      <div class="manifesto-card__panel"></div>
+      <span class="manifesto-card__step">STEP 3 — SCALE</span>
+      <div class="manifesto-card__text">
+        <h2 class="manifesto-card__quote">"Momentum creates growth."</h2>
+        <p class="manifesto-card__sub">Building the systems and velocity that compound early momentum into category leadership.</p>
+      </div>
+    </div>
+
+    <!-- The Growth Journey Pipeline -->
+    <section class="growth-pipeline" id="growth-pipeline" aria-label="The Growth Journey">
+      <header class="growth-pipeline__header">
+        <h2 class="growth-pipeline__title">THE GROWTH JOURNEY</h2>
+      </header>
+      <div class="growth-pipeline__track" id="pipeline-track"></div>
+      <div class="pipeline-progress" id="pipeline-dots" aria-hidden="true"></div>
+    </section>
+
+    <!-- Purple Manifesto Card 04: Automate & Scale -->
     <div class="manifesto-card manifesto-card--automate" id="manifesto-card-4" aria-label="Manifesto 04">
       <div class="manifesto-card__panel"></div>
+      <span class="manifesto-card__step">AUTOMATE &amp; SCALE</span>
       <div class="manifesto-card__text">
-        <span class="manifesto-card__step">Automate &amp; Scale</span>
         <h2 class="manifesto-card__quote">"Growth creates complexity."</h2>
         <p class="manifesto-card__sub">We engineer custom AI systems and automated workflows that multiply operational leverage.</p>
       </div>
     </div>
+
+    <!-- Scale Stage: AUTOMATION & AI ENGINEERING Showcase -->
+    <section class="stage stage--scale" id="stage-scale" aria-label="Scale: Automation and AI Engineering">
+      <div class="scale-section-header">
+        <span class="scale-section-eyebrow">STEP 4 · OPERATIONAL LEVERAGE</span>
+        <h2 class="scale-section-title">AUTOMATION &amp; AI ENGINEERING</h2>
+        <p class="scale-section-subtitle">We engineer self-executing systems and intelligence layers that multiply human capacity.</p>
+      </div>
+      <div class="scale-cards" id="scale-cards-container"></div>
+    </section>
 
     <!-- AI Section — 40/60 Sticky Scroll Architecture -->
     <section class="ai-section" id="ai-section" aria-label="AI Throughout the Journey">
@@ -211,16 +206,18 @@
             <span class="type-eyebrow ai-eyebrow">Continuous Intelligence</span>
             <h2 class="ai-title">AI Throughout the Journey</h2>
             <p class="ai-desc">
-              Intelligence doesn't belong to one stage. AI enhances how businesses think, create, market, operate, and make decisions across every phase of growth.
+              Intelligence doesn't belong to one stage. AI can enhance the way businesses think, create, market, operate, and make decisions. Where it creates meaningful value, you'll find it throughout the work.
             </p>
             <div class="ai-pills-nav" id="ai-pills-nav" role="navigation" aria-label="AI Journey Categories"></div>
           </div>
         </aside>
 
-        <!-- Right Column (60%) — Scrollable Glassmorphic Feature Cards Stack -->
+        <!-- Right Column (60%) — Scrollable Feature Cards Stack -->
         <div class="ai-feed-col" id="ai-cards-feed"></div>
       </div>
     </section>
+
+
 
     <!-- Closing Call to Action Section -->
     <section class="closing" id="closing" aria-label="Closing Call to Action">
@@ -234,7 +231,7 @@
           We've built for businesses at every stage of the journey.
         </p>
         <div class="closing__actions reveal">
-          <a href="#journey" class="closing__btn closing__btn--secondary">
+          <a href="#stage-startups" class="closing__btn closing__btn--secondary">
             <span class="closing__btn-text">Explore Our Work</span>
             <span class="closing__btn-arrow" aria-hidden="true">→</span>
           </a>
