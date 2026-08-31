@@ -859,6 +859,7 @@ function tintPinSpacers() {
     'manifesto-card-3': 'linear-gradient(135deg, #6220d9 0%, #7c3aed 50%, #965cfd 100%)',
     'growth-pipeline': '#faf9f7',
     'manifesto-card-4': 'linear-gradient(135deg, #430fa8 0%, #5e1fd3 50%, #834bf5 100%)',
+    'stage-scale': 'linear-gradient(180deg, #f5f0fe 0%, #ece3fb 50%, #f4edfd 100%)',
   };
 
   document.querySelectorAll('.pin-spacer').forEach((spacer) => {

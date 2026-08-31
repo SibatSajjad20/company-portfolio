@@ -911,16 +911,28 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .stage--scale {
   position: relative;
   width: 100%;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: clamp(60px, 9vh, 120px) var(--section-pad);
+  background: var(--color-bg-purple);
+  background: linear-gradient(180deg, #f5f0fe 0%, #ece3fb 50%, #f4edfd 100%);
+  padding: clamp(70px, 10vh, 130px) var(--section-pad);
   box-sizing: border-box;
+  overflow: hidden;
+}
+
+.stage--scale::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 80px;
+  background: linear-gradient(to bottom, rgba(98, 32, 217, 0.08) 0%, transparent 100%);
+  pointer-events: none;
 }
 
 .scale-section-header {
   text-align: center;
   max-width: 760px;
   margin: 0 auto clamp(36px, 6vh, 64px);
+  position: relative;
+  z-index: 2;
 }
 
 .scale-section-eyebrow {
@@ -928,9 +940,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.18em;
-  color: #c4a1ff;
-  background: rgba(150, 92, 253, 0.14);
-  border: 1px solid rgba(150, 92, 253, 0.3);
+  color: #6220d9;
+  background: rgba(98, 32, 217, 0.08);
+  border: 1px solid rgba(98, 32, 217, 0.2);
   padding: 5px 14px;
   border-radius: 999px;
   display: inline-block;
@@ -945,13 +957,14 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   line-height: 1.1;
   letter-spacing: -0.03em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: #000000;
   margin: 0 0 12px;
 }
 
 .scale-section-subtitle {
   font-size: clamp(13.5px, 1.1vw, 16px);
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--color-medium-purple-300);
+  font-weight: 600;
   line-height: 1.5;
   margin: 0;
 }
@@ -960,16 +973,20 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   display: flex;
   flex-direction: column;
   gap: clamp(32px, 5vh, 56px);
+  max-width: var(--max-width);
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
 }
 
 .scale-card {
   position: relative;
   border-radius: clamp(22px, 2.6vw, 32px);
-  background: linear-gradient(145deg, rgba(22, 11, 42, 0.85) 0%, rgba(11, 5, 22, 0.94) 100%);
-  border: 1.5px solid rgba(168, 85, 247, 0.25);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55),
-              inset 0 1px 1px rgba(255, 255, 255, 0.15),
-              0 0 25px rgba(124, 58, 237, 0.08);
+  background: linear-gradient(145deg, #180d2e 0%, #0d061a 100%);
+  border: 1.5px solid rgba(150, 92, 253, 0.35);
+  box-shadow: 0 25px 65px rgba(98, 32, 217, 0.14),
+              0 10px 30px rgba(13, 6, 26, 0.25),
+              inset 0 1px 1px rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   overflow: hidden;
@@ -980,9 +997,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 
 .scale-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(192, 132, 252, 0.6);
-  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.7),
-              0 0 35px rgba(168, 85, 247, 0.22),
+  border-color: rgba(192, 132, 252, 0.7);
+  box-shadow: 0 35px 85px rgba(98, 32, 217, 0.24),
+              0 15px 40px rgba(13, 6, 26, 0.35),
               inset 0 1px 2px rgba(255, 255, 255, 0.25);
 }
 
