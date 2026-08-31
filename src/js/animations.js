@@ -604,41 +604,69 @@ function initScaleSectionAnimation() {
   const section = document.getElementById('stage-scale');
   if (!section) return;
 
+  const header = section.querySelector('.scale-section-header');
+  if (header) {
+    gsap.fromTo(
+      header.children,
+      { y: 30, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        stagger: 0.1,
+        duration: 0.8,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: header,
+          start: 'top 85%',
+          toggleActions: 'play none none reverse',
+        },
+      }
+    );
+  }
+
   const cards = section.querySelectorAll('.scale-card');
-  cards.forEach((card, i) => {
-    const isEven = i % 2 === 0;
+  cards.forEach((card) => {
     const text = card.querySelector('.scale-card__text');
-    const interactive = card.querySelector('.scale-card__interactive') || card.querySelector('.scale-card__media');
+    const visual = card.querySelector('.scale-card__media, .scale-card__visual');
 
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: card,
-        start: 'top 80%',
+        start: 'top 82%',
         toggleActions: 'play none none reverse',
       },
     });
 
-    tl.from(card, {
+    tl.fromTo(card, {
       y: 40,
       opacity: 0,
+    }, {
+      y: 0,
+      opacity: 1,
       duration: 0.85,
       ease: 'power3.out',
     });
 
     if (text) {
-      tl.from(text.children, {
+      tl.fromTo(text.children, {
         y: 20,
         opacity: 0,
+      }, {
+        y: 0,
+        opacity: 1,
         stagger: 0.06,
         duration: 0.6,
         ease: 'power2.out',
       }, '-=0.5');
     }
 
-    if (interactive) {
-      tl.from(interactive, {
-        scale: 0.96,
+    if (visual) {
+      tl.fromTo(visual, {
+        scale: 0.95,
         opacity: 0,
+      }, {
+        scale: 1,
+        opacity: 1,
         duration: 0.75,
         ease: 'power2.out',
       }, '-=0.4');
