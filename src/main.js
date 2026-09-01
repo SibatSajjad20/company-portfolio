@@ -71,12 +71,20 @@ function buildShowcaseItem(item) {
 function buildFeaturedProjectCard(cap, index, total) {
   const card = document.createElement('div');
   const isReversed = index % 2 !== 0;
-  card.className = `featured-project-card${isReversed ? ' featured-project-card--reversed' : ''}`;
+  const hasDetail = cap.id === 'branding';
+  card.className = `featured-project-card${isReversed ? ' featured-project-card--reversed' : ''}${hasDetail ? ' has-detail' : ''}`;
   card.dataset.index = index;
   card.id = `card-${cap.id}`;
 
   const heroItem = cap.items && cap.items[0] ? cap.items[0] : null;
   const secondItem = cap.items && cap.items[1] ? cap.items[1] : null;
+  const details = cap.details || {
+    headline: cap.tagline,
+    description: 'Engineering systems and visual clarity built to compound velocity and market trust.',
+    video: heroItem && heroItem.type === 'video' ? heroItem.video : '/MP4/Scene-2.mp4',
+    poster: secondItem ? secondItem.image : '',
+    image: secondItem ? secondItem.image : (heroItem ? heroItem.image : '/WEBP/New-Elegant.png.webp'),
+  };
 
   let mediaHtml = '';
   if (heroItem && heroItem.type === 'video') {
@@ -87,28 +95,87 @@ function buildFeaturedProjectCard(cap, index, total) {
     mediaHtml = `<video src="/MP4/Scene-2.mp4" muted loop playsinline autoplay preload="metadata"></video>`;
   }
 
-  card.innerHTML = `
-    <div class="featured-project-card-inner${isReversed ? ' featured-project-card-inner--reversed' : ''}">
-      <div class="featured-project-card-content">
-        <div class="featured-project-card-content-main">
-          <div class="featured-project-card-title">
-            <h2>${cap.title}</h2>
+  let detailMediaVideoHtml = '';
+  if (hasDetail) {
+    if (details.video) {
+      detailMediaVideoHtml = `
+        <video src="${details.video}" muted loop playsinline preload="metadata" poster="${details.poster || ''}"></video>
+        <div class="split-card-detail__play-indicator" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      `;
+    } else {
+      detailMediaVideoHtml = `<img src="${details.image || ''}" alt="${cap.title}" loading="lazy" />`;
+    }
+  }
+
+  const detailCardHtml = hasDetail ? `
+      <!-- PHASE 3: Detail Card (Slides from bottom on scroll for Branding) -->
+      <div class="split-card-detail" aria-label="${cap.title} Details">
+        <div class="split-card-detail__inner">
+          <div class="split-card-detail__media-grid">
+            <div class="split-card-detail__media-item split-card-detail__media-item--primary" role="button" tabindex="0" aria-label="Play ${cap.title} Reel">
+              ${detailMediaVideoHtml}
+            </div>
+            ${details.image ? `
+              <div class="split-card-detail__media-item split-card-detail__media-item--secondary" role="button" tabindex="0" aria-label="View ${cap.title} Asset">
+                <img src="${details.image}" alt="${cap.title} Asset" loading="lazy" />
+              </div>
+            ` : ''}
           </div>
-          <p class="featured-project-card-tagline">${cap.tagline}</p>
+          <div class="split-card-detail__content">
+            <h3 class="split-card-detail__headline">${details.headline}</h3>
+            <p class="split-card-detail__desc">${details.description}</p>
+          </div>
         </div>
       </div>
-      <div class="featured-project-card-img" role="button" tabindex="0" aria-label="View ${cap.title}">
-        ${mediaHtml}
+  ` : '';
+
+  card.innerHTML = `
+    <div class="featured-project-card-inner${isReversed ? ' featured-project-card-inner--reversed' : ''}">
+      <!-- PHASE 1 & 2: Split Intro View -->
+      <div class="split-card-intro">
+        <div class="split-card-panel split-card-panel--media">
+          <div class="featured-project-card-img" role="button" tabindex="0" aria-label="View ${cap.title}">
+            ${mediaHtml}
+          </div>
+        </div>
+        <div class="split-card-panel split-card-panel--text">
+          <div class="featured-project-card-content">
+            <div class="featured-project-card-content-main">
+              <div class="featured-project-card-title">
+                <h2>${cap.title}</h2>
+              </div>
+              <p class="featured-project-card-tagline">${cap.tagline}</p>
+            </div>
+          </div>
+        </div>
       </div>
+
+      ${detailCardHtml}
     </div>
   `;
 
-  const imgWrap = card.querySelector('.featured-project-card-img');
-  imgWrap?.addEventListener('click', () => {
+  // Attach lightbox events
+  const introImg = card.querySelector('.split-card-panel--media .featured-project-card-img');
+  introImg?.addEventListener('click', () => {
     if (heroItem && heroItem.type === 'video') openLightbox(heroItem.video, 'video');
     else if (heroItem) openLightbox(heroItem.image, 'image');
     else openLightbox('/MP4/Scene-2.mp4', 'video');
   });
+
+  if (hasDetail) {
+    const detailPrimary = card.querySelector('.split-card-detail__media-item--primary');
+    detailPrimary?.addEventListener('click', () => {
+      if (details.video) openLightbox(details.video, 'video');
+      else if (details.image) openLightbox(details.image, 'image');
+    });
+
+    const detailSecondary = card.querySelector('.split-card-detail__media-item--secondary');
+    detailSecondary?.addEventListener('click', () => {
+      if (details.image) openLightbox(details.image, 'image');
+    });
+  }
 
   return card;
 }
@@ -124,45 +191,63 @@ function renderFeaturedCapabilities() {
   });
 }
 
-// ─── Expandable Cards Component for Content Creation ────────
+// ─── Luxury 3-Pillar Experience for Content Creation ────────
 function renderContentCreationCards() {
-  const container = document.getElementById('expandable-cards-container');
+  const container = document.getElementById('content-pillars-container') || document.getElementById('expandable-cards-container');
   if (!container) return;
   container.innerHTML = '';
 
   contentCreationCards.forEach((cardData, idx) => {
-    const card = document.createElement('div');
-    card.className = `expandable-card${idx === 0 ? ' is-active' : ''}`;
+    const card = document.createElement('article');
+    card.className = 'content-pillar-card';
     card.dataset.index = idx.toString();
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', cardData.title);
+    card.setAttribute('aria-label', `${cardData.title} — ${cardData.tagline}`);
+
+    let mediaHtml = '';
+    if (cardData.type === 'video' && cardData.video) {
+      mediaHtml = `
+        <div class="content-pillar-card__media-wrap">
+          <video class="content-pillar-card__video" src="${cardData.video}" muted loop playsinline autoplay preload="metadata" poster="${cardData.image || ''}"></video>
+          <div class="content-pillar-card__play-indicator" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+      `;
+    } else {
+      mediaHtml = `
+        <div class="content-pillar-card__media-wrap">
+          <img class="content-pillar-card__img" src="${cardData.image}" alt="${cardData.title}" loading="lazy" />
+        </div>
+      `;
+    }
 
     card.innerHTML = `
-      <div class="expandable-card__bg">
-        <img src="${cardData.image}" alt="${cardData.title}" class="expandable-card__img" loading="lazy" />
-        <div class="expandable-card__overlay"></div>
-      </div>
-      <div class="expandable-card__content">
-        <span class="expandable-card__category">${cardData.category}</span>
-        <h4 class="expandable-card__title">${cardData.title}</h4>
+      ${mediaHtml}
+      <div class="content-pillar-card__body">
+        <span class="content-pillar-card__category">${cardData.category}</span>
+        <h3 class="content-pillar-card__title">${cardData.title}</h3>
+        <p class="content-pillar-card__tagline">${cardData.tagline}</p>
       </div>
     `;
 
-    card.addEventListener('mouseenter', () => {
-      container.querySelectorAll('.expandable-card').forEach((c) => c.classList.remove('is-active'));
-      card.classList.add('is-active');
+    card.addEventListener('click', () => {
+      if (cardData.type === 'video' && cardData.video) {
+        openLightbox(cardData.video, 'video');
+      } else {
+        openLightbox(cardData.image, 'image');
+      }
     });
 
-    card.addEventListener('click', () => openLightbox(cardData.image, 'image'));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.click();
+      }
+    });
+
     container.appendChild(card);
-  });
-
-  container.addEventListener('mouseleave', () => {
-    container.querySelectorAll('.expandable-card').forEach((c, i) => {
-      if (i === 0) c.classList.add('is-active');
-      else c.classList.remove('is-active');
-    });
   });
 }
 
@@ -223,23 +308,19 @@ function renderScaleSection() {
     {
       id: 'automation',
       num: '01',
-      badge: '01 // AUTONOMOUS WORKFLOWS',
       title: 'AUTOMATION',
       tagline: 'Making the business work smarter.',
       desc: 'Connecting disparate tools, customer touchpoints, and business logic into seamless, self-executing systems that run 24/7 with zero human latency.',
       pills: ['Autonomous Workflows', 'CRM & ERP Sync', 'API Orchestration', 'Zero-Latency Pipeline'],
-      telemetry: 'SYSTEM FLOW ACTIVE · ZERO LATENCY',
       type: 'flow',
     },
     {
       id: 'ai-engineering',
       num: '02',
-      badge: '02 // COGNITIVE SYSTEMS',
       title: 'AI ENGINEERING',
       tagline: 'Building intelligence into the way businesses work.',
       desc: 'Deploying custom LLMs, autonomous agentic loops, and neural retrieval pipelines tailored to proprietary company knowledge and workflows.',
       pills: ['Custom LLM Layers', 'Agentic Loops', 'Proprietary RAG', 'Predictive Modeling'],
-      telemetry: 'NEURAL CORE ACTIVE · CONTINUOUS LEARNING',
       type: 'neural',
     },
   ];
@@ -305,11 +386,6 @@ function renderScaleSection() {
               </div>
             </div>
           </div>
-
-          <div class="scale-telemetry">
-            <span class="scale-telemetry__dot"></span>
-            <span class="scale-telemetry__text">${item.telemetry}</span>
-          </div>
         </div>
       `;
     } else {
@@ -351,11 +427,6 @@ function renderScaleSection() {
               <line x1="240" y1="155" x2="150" y2="100" class="synapse-line" />
             </svg>
           </div>
-
-          <div class="scale-telemetry">
-            <span class="scale-telemetry__dot scale-telemetry__dot--ai"></span>
-            <span class="scale-telemetry__text">${item.telemetry}</span>
-          </div>
         </div>
       `;
     }
@@ -365,7 +436,6 @@ function renderScaleSection() {
     card.innerHTML = `
       <div class="scale-card__inner${isReversed ? ' scale-card__inner--reversed' : ''}">
         <div class="scale-card__text">
-          <span class="scale-card__badge">${item.badge}</span>
           <h3 class="scale-card__title">${item.title}</h3>
           <p class="scale-card__tagline">"${item.tagline}"</p>
           <p class="scale-card__desc">${item.desc}</p>
@@ -539,8 +609,6 @@ function renderAiSection() {
   pillsNav.innerHTML = '';
   cardsFeed.innerHTML = '';
 
-  const totalCards = aiTouchpoints.length.toString().padStart(2, '0');
-
   aiTouchpoints.forEach((tp, i) => {
     // 1. Render Sticky Nav Pill
     const pill = document.createElement('button');
@@ -571,7 +639,6 @@ function renderAiSection() {
     card.dataset.index = i.toString();
 
     const tagsHtml = tp.tags.map((tag) => `<span class="ai-card__tag">${tag}</span>`).join('');
-    const stepNum = (i + 1).toString().padStart(2, '0');
 
     card.innerHTML = `
       <div class="ai-card__glow" aria-hidden="true"></div>
@@ -581,7 +648,6 @@ function renderAiSection() {
             <span class="ai-card__icon" aria-hidden="true">${tp.icon}</span>
             <span class="ai-card__cat">${tp.name}</span>
           </div>
-          <span class="ai-card__step-num">${stepNum} / ${totalCards}</span>
         </div>
 
         <h3 class="ai-card__headline">${tp.headline}</h3>

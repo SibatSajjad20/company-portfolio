@@ -8,7 +8,7 @@ export function initAllAnimations({ lenis, prefersReducedMotion }) {
   ScrollTrigger.config({ limitCallbacks: true, syncInterval: 100 });
 
   if (prefersReducedMotion) {
-    document.querySelectorAll('.reveal, .showcase__item, .journey-step-card, .pipeline-card, .pipeline-slide-item, .ai-showcase-card, .featured-project-card, .video-slide-item, .expandable-card, .marketing-card, .scale-card, .hero-scene, .hero-stage-card').forEach((el) => {
+    document.querySelectorAll('.reveal, .showcase__item, .journey-step-card, .pipeline-card, .pipeline-slide-item, .ai-showcase-card, .featured-project-card, .video-slide-item, .expandable-card, .content-pillar-card, .marketing-card, .scale-card, .hero-scene, .hero-stage-card, .split-card-panel, .split-card-detail').forEach((el) => {
       el.style.opacity = '1';
       el.style.transform = 'none';
       el.style.pointerEvents = 'auto';
@@ -49,7 +49,10 @@ function initVideoViewportCulling() {
       entries.forEach((entry) => {
         const video = entry.target;
         if (entry.isIntersecting && entry.intersectionRatio > 0.05) {
-          // Play only if visible in viewport and is active or autoplay
+          // Startup card videos are managed explicitly by initStartupsStacking
+          const isStartupCard = video.closest('.featured-project-card');
+          if (isStartupCard) return;
+
           const isHero = video.classList.contains('hero-video');
           const isSlideActive = video.closest('.video-slide-item.is-active');
           const isReelActive = video.closest('.cinematic-reel__media-item.is-active');
@@ -99,9 +102,15 @@ function initHeroAnimations(lenis) {
   const sceneJourney = hero.querySelector('#hero-scene-journey');
   const headlineIntro = sceneIntro?.querySelector('.hero-headline--intro');
   const glassBar = sceneIntro?.querySelector('.hero-glass-bar');
-  const journeyHeadline = sceneJourney?.querySelector('.hero-headline--journey');
-  const stageCards = sceneJourney?.querySelectorAll('.hero-stage-card');
-  const heroVideo = hero.querySelector('.hero-video');
+  const heroVideoWrapper = hero.querySelector('#hero-video-wrapper');
+  const canvas = hero.querySelector('#journey-frame-canvas');
+
+  const phaseIntro = hero.querySelector('#journey-phase-intro');
+  const phase1 = hero.querySelector('#journey-phase-1');
+  const phase2 = hero.querySelector('#journey-phase-2');
+  const phase3 = hero.querySelector('#journey-phase-3');
+  const scrubBar = hero.querySelector('#journey-scrub-bar');
+  const scrubFill = hero.querySelector('#journey-scrub-fill');
 
   // Entrance animation for initial intro scene
   const entranceTl = gsap.timeline({ delay: 0.15 });
@@ -121,74 +130,228 @@ function initHeroAnimations(lenis) {
     );
   }
 
-  // Initial state for Journey Scene
-  if (sceneJourney) {
-    gsap.set(sceneJourney, { opacity: 0, pointerEvents: 'none' });
-    if (journeyHeadline) gsap.set(journeyHeadline, { y: 40, opacity: 0 });
-    if (stageCards && stageCards.length) gsap.set(stageCards, { y: 30, opacity: 0, scale: 0.92 });
+  // =========================================================================
+  // Canvas 300-Frame Preloader & Hardware-Accelerated Rendering Engine
+  // =========================================================================
+  const TOTAL_FRAMES = 300;
+  const frames = [];
+  let loadedCount = 0;
+  let activeFrame = 0;
+  let isRendering = false;
+
+  const getFrameUrl = (idx) => {
+    const pad = String(idx + 1).padStart(3, '0');
+    return `/frames/ezgif-frame-${pad}.jpg`;
+  };
+
+  const renderCanvasFrame = (index) => {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    const img = frames[index] || frames[0];
+    if (!img || !img.complete || img.naturalWidth === 0) return;
+
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+
+    // Aspect-ratio preserving cover math
+    const scale = Math.max(cw / iw, ch / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = (cw - dw) / 2;
+    const dy = (ch - dh) / 2;
+
+    ctx.drawImage(img, dx, dy, dw, dh);
+  };
+
+  const resizeCanvas = () => {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    renderCanvasFrame(activeFrame);
+  };
+
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas, { passive: true });
+
+  // Preload all 300 frames
+  for (let i = 0; i < TOTAL_FRAMES; i++) {
+    const img = new Image();
+    img.src = getFrameUrl(i);
+    img.onload = () => {
+      loadedCount++;
+      if (i === 0 || loadedCount === 1) {
+        renderCanvasFrame(0);
+      }
+    };
+    img.onerror = () => {
+      loadedCount++;
+    };
+    frames.push(img);
   }
 
-  // Pinned scroll timeline for smooth transition to "Where are you in the journey?" + 3 Stages
+  // =========================================================================
+  // Initial States for Journey Choreography Elements
+  // =========================================================================
+  if (canvas) gsap.set(canvas, { opacity: 0 });
+  if (sceneJourney) gsap.set(sceneJourney, { opacity: 1, pointerEvents: 'auto' });
+  if (phaseIntro) gsap.set(phaseIntro, { opacity: 0, y: 35, scale: 0.96 });
+  if (phase1) gsap.set(phase1, { opacity: 0, y: 40, scale: 0.95 });
+  if (phase2) gsap.set(phase2, { opacity: 0, y: 40, scale: 0.95 });
+  if (phase3) gsap.set(phase3, { opacity: 0, y: 40, scale: 0.95 });
+  if (scrubBar) gsap.set(scrubBar, { opacity: 0 });
+
+  const frameController = { frame: 0 };
+
+  // =========================================================================
+  // 400vh Scroll-Linked Canvas Scrubbing & Phase Transition Timeline
+  // =========================================================================
   const heroScrollTl = gsap.timeline({
     scrollTrigger: {
       trigger: hero,
       start: 'top top',
-      end: '+=140%',
+      end: '+=400%',
       pin: true,
-      scrub: 0.6,
+      scrub: 0.5,
       anticipatePin: 1,
       invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        if (scrubFill) {
+          scrubFill.style.transform = `scaleX(${self.progress})`;
+        }
+      },
     },
   });
 
-  // 1. Scene 1 fades and slides up smoothly
+  // 1. Scene 1 Intro fades out & Background transitions from HTML5 Video to Canvas
   if (sceneIntro) {
     heroScrollTl.to(sceneIntro, {
       opacity: 0,
       y: -35,
-      duration: 0.35,
+      duration: 0.08,
       ease: 'power2.inOut',
-    }, 0.05);
-  }
-
-  // 2. Video depth shift
-  if (heroVideo) {
-    heroScrollTl.to(heroVideo, {
-      scale: 1.1,
-      opacity: 0.35,
-      duration: 1,
-      ease: 'none',
     }, 0);
   }
 
-  // 3. Scene 2 transitions in
-  if (sceneJourney) {
-    heroScrollTl.to(sceneJourney, {
+  if (heroVideoWrapper) {
+    heroScrollTl.to(heroVideoWrapper, {
+      opacity: 0,
+      duration: 0.08,
+      ease: 'power1.inOut',
+    }, 0);
+  }
+
+  if (canvas) {
+    heroScrollTl.to(canvas, {
       opacity: 1,
-      duration: 0.25,
-      onStart: () => { sceneJourney.style.pointerEvents = 'auto'; },
-      onReverseComplete: () => { sceneJourney.style.pointerEvents = 'none'; },
-    }, 0.32);
+      duration: 0.08,
+      ease: 'power1.inOut',
+    }, 0);
+  }
 
-    if (journeyHeadline) {
-      heroScrollTl.to(journeyHeadline, {
-        y: 0,
-        opacity: 1,
-        duration: 0.38,
-        ease: 'power3.out',
-      }, 0.32);
-    }
+  if (scrubBar) {
+    heroScrollTl.to(scrubBar, {
+      opacity: 1,
+      duration: 0.06,
+    }, 0.02);
+  }
 
-    if (stageCards && stageCards.length) {
-      heroScrollTl.to(stageCards, {
-        y: 0,
-        opacity: 1,
-        scale: 1,
-        stagger: 0.08,
-        duration: 0.36,
-        ease: 'back.out(1.35)',
-      }, 0.48);
-    }
+  // 2. Initial Question: "Where are you in the journey?" (appears at start and fades out)
+  if (phaseIntro) {
+    heroScrollTl
+      .fromTo(
+        phaseIntro,
+        { opacity: 0, y: 35, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.05, ease: 'power2.out' },
+        0.04
+      )
+      .to(
+        phaseIntro,
+        { opacity: 0, y: -30, scale: 0.96, duration: 0.05, ease: 'power2.in' },
+        0.13
+      );
+  }
+
+  // 3. Canvas 300-Frame Scrubbing over the scroll duration
+  heroScrollTl.to(
+    frameController,
+    {
+      frame: TOTAL_FRAMES - 1,
+      duration: 0.92,
+      ease: 'none',
+      onUpdate: () => {
+        const targetIdx = Math.min(
+          TOTAL_FRAMES - 1,
+          Math.max(0, Math.round(frameController.frame))
+        );
+        if (targetIdx !== activeFrame) {
+          activeFrame = targetIdx;
+          if (!isRendering) {
+            isRendering = true;
+            requestAnimationFrame(() => {
+              renderCanvasFrame(activeFrame);
+              isRendering = false;
+            });
+          }
+        }
+      },
+    },
+    0.08
+  );
+
+  // 4. Phase 1: STARTUPS — Define & Build (Scroll 18% -> 38%)
+  if (phase1) {
+    heroScrollTl
+      .fromTo(
+        phase1,
+        { opacity: 0, y: 45, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.07, ease: 'power3.out' },
+        0.18
+      )
+      .to(
+        phase1,
+        { opacity: 0, y: -35, scale: 0.95, duration: 0.06, ease: 'power2.in' },
+        0.35
+      );
+  }
+
+  // 5. Phase 2: GROWING BUSINESSES — Grow (Scroll 45% -> 65%)
+  if (phase2) {
+    heroScrollTl
+      .fromTo(
+        phase2,
+        { opacity: 0, y: 45, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.07, ease: 'power3.out' },
+        0.45
+      )
+      .to(
+        phase2,
+        { opacity: 0, y: -35, scale: 0.95, duration: 0.06, ease: 'power2.in' },
+        0.63
+      );
+  }
+
+  // 6. Phase 3: ESTABLISHED & LARGE BUSINESSES — Scale (Scroll 72% -> 92%)
+  if (phase3) {
+    heroScrollTl
+      .fromTo(
+        phase3,
+        { opacity: 0, y: 45, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.07, ease: 'power3.out' },
+        0.72
+      )
+      .to(
+        phase3,
+        { opacity: 0, y: -35, scale: 0.95, duration: 0.06, ease: 'power2.in' },
+        0.91
+      );
   }
 
   // Smooth scroll handler on "EXPLORE THE JOURNEY" button
@@ -196,7 +359,7 @@ function initHeroAnimations(lenis) {
   if (exploreBtn) {
     exploreBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      const targetY = hero.offsetTop + window.innerHeight * 0.9;
+      const targetY = hero.offsetTop + window.innerHeight * 0.8;
       if (lenis) {
         lenis.scrollTo(targetY, { duration: 1.2 });
       } else {
@@ -205,22 +368,20 @@ function initHeroAnimations(lenis) {
     });
   }
 
-  // Smooth scroll handler on 3 Stage Cards
-  if (stageCards) {
-    stageCards.forEach((card) => {
-      card.addEventListener('click', (e) => {
-        const href = card.getAttribute('href');
-        if (href && href.startsWith('#')) {
-          const target = document.querySelector(href);
-          if (target) {
-            e.preventDefault();
-            if (lenis) lenis.scrollTo(target, { duration: 1.4 });
-            else target.scrollIntoView({ behavior: 'smooth' });
-          }
+  // Smooth scroll on phase card links
+  hero.querySelectorAll('.journey-phase__link').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          if (lenis) lenis.scrollTo(target, { duration: 1.4 });
+          else target.scrollIntoView({ behavior: 'smooth' });
         }
-      });
+      }
     });
-  }
+  });
 }
 
 function initSingleManifestoCard(cardId) {
@@ -256,7 +417,7 @@ function initSingleManifestoCard(cardId) {
     }, 0.65);
 }
 
-// ─── Stage 01: Filter.im Style Sticky Card Stacking ──────────
+// ─── Stage 01: Split-Card Parting & Detail Reveal Stacking ──────────
 function initStartupsStacking(lenis) {
   const stage = document.getElementById('stage-startups');
   const cards = gsap.utils.toArray('#stage-startups .featured-project-card');
@@ -264,64 +425,150 @@ function initStartupsStacking(lenis) {
 
   const totalCards = cards.length;
 
-  // Set initial stacking positions
+  const playMedia = (container) => {
+    if (!container) return;
+    const vids = container.querySelectorAll('video');
+    vids.forEach((v) => v.play().catch(() => {}));
+  };
+
+  const pauseMedia = (container) => {
+    if (!container) return;
+    const vids = container.querySelectorAll('video');
+    vids.forEach((v) => v.pause());
+  };
+
+  // Set initial stacking positions & split element states
   cards.forEach((card, i) => {
-    if (i === 0) {
-      gsap.set(card, { yPercent: 0, zIndex: 1, opacity: 1, scale: 1 });
-    } else {
-      gsap.set(card, { yPercent: 100, zIndex: i + 1, opacity: 1, scale: 1 });
+    const isFirst = i === 0;
+    gsap.set(card, {
+      yPercent: isFirst ? 0 : 100,
+      zIndex: i + 1,
+      opacity: 1,
+      scale: 1,
+    });
+
+    const panelMedia = card.querySelector('.split-card-panel--media');
+    const panelText = card.querySelector('.split-card-panel--text');
+    const detailCard = card.querySelector('.split-card-detail');
+
+    if (panelMedia) gsap.set(panelMedia, { xPercent: 0, opacity: 1 });
+    if (panelText) gsap.set(panelText, { xPercent: 0, opacity: 1 });
+    if (detailCard) gsap.set(detailCard, { yPercent: 105, opacity: 0 });
+
+    if (!isFirst) {
+      pauseMedia(card);
     }
   });
+
+  const scrollDistance = Math.round((totalCards - 1) * window.innerHeight * 0.9 + window.innerHeight * 0.75);
 
   const tl = gsap.timeline({
     scrollTrigger: {
       trigger: stage,
       start: 'top top',
-      end: () => `+=${(totalCards - 1) * window.innerHeight * 1.4}`,
+      end: () => `+=${scrollDistance}`,
       pin: true,
-      scrub: 0.7,
+      scrub: 0.5,
       anticipatePin: 1,
       invalidateOnRefresh: true,
+      onEnter: () => {
+        playMedia(cards[0]);
+      },
+      onLeave: () => {
+        cards.forEach((c) => pauseMedia(c));
+      },
+      onEnterBack: () => {
+        playMedia(cards[totalCards - 1]);
+      },
+      onLeaveBack: () => {
+        cards.forEach((c) => pauseMedia(c));
+      },
     },
   });
 
   cards.forEach((card, i) => {
-    if (i === 0) return;
-
+    const panelMedia = card.querySelector('.split-card-panel--media');
+    const panelText = card.querySelector('.split-card-panel--text');
+    const detailCard = card.querySelector('.split-card-detail');
     const inner = card.querySelector('.featured-project-card-inner');
-    const prevInner = cards[i - 1].querySelector('.featured-project-card-inner');
 
-    // Incoming card slides up smoothly
-    tl.to(card, {
-      yPercent: 0,
-      ease: 'none',
-      duration: 1,
-    });
+    if (i > 0) {
+      const prevCard = cards[i - 1];
+      const prevInner = prevCard.querySelector('.featured-project-card-inner');
 
-    // Previous card inner scales down slightly and darkens
-    if (prevInner) {
-      tl.to(prevInner, {
-        scale: 0.94,
-        ease: 'none',
-        duration: 1,
-        onUpdate: function() {
-          const p = this.progress();
-          prevInner.style.setProperty('--after-opacity', (p * 0.45).toFixed(2));
-        }
-      }, '<');
+      // 1. Incoming card slides up smoothly into view
+      tl.to(card, {
+        yPercent: 0,
+        ease: 'power2.inOut',
+        duration: 0.9,
+        onStart: () => {
+          playMedia(card.querySelector('.split-card-intro') || card);
+          pauseMedia(prevCard);
+        },
+        onReverseComplete: () => {
+          pauseMedia(card);
+          playMedia(prevCard.querySelector('.split-card-detail') || prevCard.querySelector('.split-card-intro') || prevCard);
+        },
+      });
+
+      // Previous card inner scales down slightly & dims
+      if (prevInner) {
+        tl.to(prevInner, {
+          scale: 0.95,
+          ease: 'none',
+          duration: 0.9,
+          onUpdate: function() {
+            const p = this.progress();
+            prevInner.style.setProperty('--after-opacity', (p * 0.4).toFixed(2));
+          },
+        }, '<');
+      }
     }
 
-    // Stagger internal elements of incoming card
-    const title = card.querySelector('.featured-project-card-title');
-    const tagline = card.querySelector('.featured-project-card-tagline');
-    const img = card.querySelector('.featured-project-card-img');
+    if (detailCard && panelText && panelMedia) {
+      // For cards WITH detail card (Branding only):
+      // 2. Hold split view briefly for reading
+      tl.to({}, { duration: 0.25 });
 
-    if (title || tagline || img) {
-      tl.fromTo([title, tagline, img].filter(Boolean), {
-        y: 35, opacity: 0,
+      // 3. Split transition: Text slides left, Media slides right
+      tl.to(panelText, {
+        xPercent: -120,
+        opacity: 0,
+        duration: 0.65,
+        ease: 'power2.inOut',
+      });
+      tl.to(panelMedia, {
+        xPercent: 120,
+        opacity: 0,
+        duration: 0.65,
+        ease: 'power2.inOut',
+      }, '<');
+
+      // 4. Detail card slides up from bottom
+      tl.fromTo(detailCard, {
+        yPercent: 105,
+        opacity: 0,
       }, {
-        y: 0, opacity: 1, stagger: 0.08, duration: 0.6, ease: 'power2.out',
-      }, '<+=0.2');
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.7,
+        ease: 'power2.out',
+        onStart: () => {
+          playMedia(detailCard);
+          pauseMedia(panelMedia);
+        },
+        onReverseComplete: () => {
+          pauseMedia(detailCard);
+          playMedia(panelMedia);
+        },
+      }, '<+=0.1');
+
+      // 5. Hold detail card for reading before moving to next stage
+      tl.to({}, { duration: 0.35 });
+    } else {
+      // For cards WITHOUT detail card (Consultancy, Online Presence, Strategy Funnels):
+      // Hold split view cleanly so the user can easily read title, tagline and watch media
+      tl.to({}, { duration: 0.35 });
     }
   });
 }
@@ -528,7 +775,8 @@ function initContentCreationAnimation() {
 
   const intro = section.querySelector('.stage-intro');
   const ccHeader = section.querySelector('.content-creation-header');
-  const cards = section.querySelectorAll('.expandable-card');
+  const cards = section.querySelectorAll('.content-pillar-card, .expandable-card');
+  const container = section.querySelector('.content-pillars-grid, #content-pillars-container, #expandable-cards-container');
 
   if (intro) {
     gsap.from(intro.children, {
@@ -560,16 +808,16 @@ function initContentCreationAnimation() {
     });
   }
 
-  if (cards.length) {
+  if (cards.length && container) {
     gsap.from(cards, {
-      y: 50,
+      y: 45,
       opacity: 0,
-      scale: 0.94,
-      stagger: 0.12,
-      duration: 0.9,
+      scale: 0.96,
+      stagger: 0.14,
+      duration: 0.95,
       ease: 'power3.out',
       scrollTrigger: {
-        trigger: '#expandable-cards-container',
+        trigger: container,
         start: 'top 82%',
         toggleActions: 'play none none reverse',
       },
@@ -684,6 +932,23 @@ function initPipelineSlideAnimation(lenis) {
   if (!stage || !slides.length) return;
 
   const totalSlides = slides.length;
+
+  // Header entrance animation
+  const header = stage.querySelector('.growth-pipeline__header');
+  if (header) {
+    gsap.from(header.children, {
+      y: 25,
+      opacity: 0,
+      stagger: 0.08,
+      duration: 0.85,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: stage,
+        start: 'top 85%',
+        toggleActions: 'play none none reverse',
+      },
+    });
+  }
 
   // Set initial positions: slide 0 visible, slides 1..N at xPercent 100
   slides.forEach((slide, i) => {
@@ -860,6 +1125,7 @@ function tintPinSpacers() {
     'growth-pipeline': '#faf9f7',
     'manifesto-card-4': 'linear-gradient(135deg, #430fa8 0%, #5e1fd3 50%, #834bf5 100%)',
     'stage-scale': 'linear-gradient(180deg, #f5f0fe 0%, #ece3fb 50%, #f4edfd 100%)',
+    'ai-section': 'linear-gradient(180deg, #f5f0fe 0%, #ece3fb 50%, #f4edfd 100%)',
   };
 
   document.querySelectorAll('.pin-spacer').forEach((spacer) => {

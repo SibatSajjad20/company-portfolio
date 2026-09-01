@@ -22,10 +22,13 @@
   <main id="main">
     <!-- Hero Section -->
     <section class="hero" id="hero" aria-label="Hero Introduction">
-      <!-- HTML5 Background Video -->
-      <div class="hero-video-wrapper">
+      <!-- HTML5 Background Video (Intro) -->
+      <div class="hero-video-wrapper" id="hero-video-wrapper">
         <video class="hero-video" src="/MP4/Scene-2.mp4" poster="/WEBP/pf-web.jpg.webp" preload="auto" muted playsinline autoplay loop></video>
       </div>
+
+      <!-- HTML5 Canvas Background (Frame Scrubbing for 300 Frames) -->
+      <canvas class="hero-canvas" id="journey-frame-canvas" aria-hidden="true"></canvas>
 
       <!-- Radial Gradient Vignette Overlay -->
       <div class="hero-vignette-overlay" aria-hidden="true"></div>
@@ -49,40 +52,48 @@
             </a>
           </div>
         </div>
+      </div>
 
-        <!-- Scene 2: Journey Stage Selector -->
-        <div class="hero-scene hero-scene--journey" id="hero-scene-journey" aria-label="Where are you in the journey?">
+      <!-- Scene 2: Journey Stage Selector & Video Scrubbing Sequence (Full Viewport Overlay) -->
+      <div class="hero-scene hero-scene--journey" id="hero-scene-journey" aria-label="Where are you in the journey?">
+        <!-- Phase 0: Initial Question (Centered, 2 Lines Only) -->
+        <div class="journey-phase journey-phase--intro" id="journey-phase-intro">
           <h2 class="hero-headline hero-headline--journey">
-            Where are you in the <span class="hero-accent">journey</span>?
+            Where are you in the<br /><span class="hero-accent">journey</span> ?
           </h2>
-
-          <!-- 3 Stages with Bold Background and Small Size -->
-          <div class="hero-stages-bold" role="group" aria-label="Journey Stages">
-            <a href="#manifesto-card-1" class="hero-stage-card" id="hero-stage-1-card">
-              <span class="hero-stage-card__tag">STAGE 01</span>
-              <div class="hero-stage-card__info">
-                <span class="hero-stage-card__title">STARTUPS</span>
-                <span class="hero-stage-card__sub">— Define &amp; Build</span>
-              </div>
-            </a>
-
-            <a href="#manifesto-card-2" class="hero-stage-card" id="hero-stage-2-card">
-              <span class="hero-stage-card__tag">STAGE 02</span>
-              <div class="hero-stage-card__info">
-                <span class="hero-stage-card__title">GROWING BUSINESSES</span>
-                <span class="hero-stage-card__sub">— Grow &amp; Engage</span>
-              </div>
-            </a>
-
-            <a href="#manifesto-card-3" class="hero-stage-card" id="hero-stage-3-card">
-              <span class="hero-stage-card__tag">STAGE 03</span>
-              <div class="hero-stage-card__info">
-                <span class="hero-stage-card__title">ESTABLISHED &amp; LARGE</span>
-                <span class="hero-stage-card__sub">— Scale</span>
-              </div>
-            </a>
-          </div>
         </div>
+
+        <!-- Phase 1: STARTUPS — Define & Build (Connected to Left Side) -->
+        <div class="journey-phase journey-phase--side" id="journey-phase-1">
+          <a href="#manifesto-card-1" class="journey-phase__link">
+            <span class="journey-phase__tag">STAGE 01</span>
+            <h3 class="journey-phase__title">STARTUPS <span class="journey-phase__accent">— Define &amp; Build</span></h3>
+            <p class="journey-phase__desc">Turning an unshaped idea into a business people can see, understand, and trust.</p>
+          </a>
+        </div>
+
+        <!-- Phase 2: GROWING BUSINESSES — Grow (Connected to Left Side) -->
+        <div class="journey-phase journey-phase--side" id="journey-phase-2">
+          <a href="#manifesto-card-2" class="journey-phase__link">
+            <span class="journey-phase__tag">STAGE 02</span>
+            <h3 class="journey-phase__title">GROWING BUSINESSES <span class="journey-phase__accent">— Grow</span></h3>
+            <p class="journey-phase__desc">From being visible in the market to becoming the business people choose.</p>
+          </a>
+        </div>
+
+        <!-- Phase 3: ESTABLISHED & LARGE BUSINESSES — Scale (Connected to Left Side) -->
+        <div class="journey-phase journey-phase--side" id="journey-phase-3">
+          <a href="#manifesto-card-3" class="journey-phase__link">
+            <span class="journey-phase__tag">STAGE 03</span>
+            <h3 class="journey-phase__title">ESTABLISHED &amp; LARGE <span class="journey-phase__accent">— Scale</span></h3>
+            <p class="journey-phase__desc">Building systems and velocity that compound momentum into category leadership.</p>
+          </a>
+        </div>
+      </div>
+
+      <!-- Scrub progress indicator at bottom of hero -->
+      <div class="journey-scrub-bar" id="journey-scrub-bar" aria-hidden="true">
+        <div class="journey-scrub-bar__fill" id="journey-scrub-fill"></div>
       </div>
     </section>
         <!-- Purple Manifesto Card 01: STEP 1 — Define & Build -->
@@ -116,13 +127,13 @@
         <h2 class="stage-intro__title">Content &amp; Marketing Strategy</h2>
       </div>
 
-      <!-- CONTENT CREATION: Expandable Cards Component -->
+      <!-- CONTENT CREATION: 3-Pillar Visual Experience -->
       <div class="content-creation-section" id="content-creation-block">
         <div class="content-creation-header">
           <p class="content-creation-tagline">Giving brands something worth seeing.</p>
         </div>
-        <!-- 3 Expandable Cards (equal size on load, hover expands) -->
-        <div class="expandable-cards" id="expandable-cards-container"></div>
+        <!-- 3 Luxury Pillars Grid -->
+        <div class="content-pillars-grid" id="content-pillars-container"></div>
       </div>
     </section>
 
@@ -170,7 +181,7 @@
     <!-- The Growth Journey Pipeline -->
     <section class="growth-pipeline" id="growth-pipeline" aria-label="The Growth Journey">
       <header class="growth-pipeline__header">
-        <h2 class="growth-pipeline__title">THE GROWTH JOURNEY</h2>
+        <h2 class="growth-pipeline__title">The Growth Journey</h2>
       </header>
       <div class="growth-pipeline__track" id="pipeline-track"></div>
       <div class="pipeline-progress" id="pipeline-dots" aria-hidden="true"></div>
@@ -202,7 +213,6 @@
         <!-- Left Column (40%) — Sticky Header & Nav Pill Grid -->
         <aside class="ai-sticky-col">
           <div class="ai-sticky-card">
-            <span class="type-eyebrow ai-eyebrow">Continuous Intelligence</span>
             <h2 class="ai-title">AI Throughout the Journey</h2>
             <p class="ai-desc">
               Intelligence doesn't belong to one stage. AI can enhance the way businesses think, create, market, operate, and make decisions. Where it creates meaningful value, you'll find it throughout the work.
