@@ -49,8 +49,10 @@
   --tracking-0-2: 0.2px;
 
   /* Layout */
-  --section-pad: clamp(24px, 5vw, 80px);
+  --section-pad: clamp(20px, 4vw, 52px);
+  --grid-gutter: 52px;
   --max-width: 1400px;
+  --header-height: 56px;
   --shadow-sm: 0 2px 20px rgba(26, 18, 40, 0.06);
   --shadow-md: 0 8px 40px rgba(98, 32, 217, 0.1);
   --shadow-lg: 0 20px 80px rgba(98, 32, 217, 0.14);
