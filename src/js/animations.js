@@ -3,6 +3,69 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Calculates the exact pixel scroll target position.
+ * For elements pinned or controlled by GSAP ScrollTrigger,
+ * this retrieves the exact `start` position of the trigger/pin so that navigation
+ * lands precisely at the beginning (0% progress) of the section.
+ */
+export function getExactScrollTop(target) {
+  if (typeof target === 'number') return target;
+  const el = typeof target === 'string' ? document.querySelector(target) : target;
+  if (!el) return 0;
+
+  // 1. If target is the closing section (last section of document), scroll to it or document max
+  if (el.id === 'closing' || el.classList.contains('closing')) {
+    const maxScroll = ScrollTrigger.maxScroll ? ScrollTrigger.maxScroll(window) : (document.documentElement.scrollHeight - window.innerHeight);
+    const rect = el.getBoundingClientRect();
+    const currentScroll = window.pageYOffset || document.documentElement.scrollTop || 0;
+    const elementTop = rect.top + currentScroll;
+    return Math.min(elementTop, maxScroll);
+  }
+
+  // 2. Search for ScrollTrigger instances tied specifically to pinned elements (e.g. manifesto cards)
+  const allST = ScrollTrigger.getAll();
+  const pinnedST = allST.find((st) => (st.trigger === el || st.pin === el) && st.pin);
+  if (pinnedST && typeof pinnedST.start === 'number') {
+    return pinnedST.start;
+  }
+
+  // 3. If inside a pin-spacer, check parent spacer's ScrollTrigger
+  const spacer = el.closest('.pin-spacer');
+  if (spacer) {
+    const spacerST = allST.find((st) => st.spacer === spacer || st.pin === el || st.trigger === el);
+    if (spacerST && typeof spacerST.start === 'number') {
+      return spacerST.start;
+    }
+  }
+
+  // 4. Default: calculate top offset in document
+  const rect = el.getBoundingClientRect();
+  return rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+}
+
+/**
+ * Snappy, responsive, butter-smooth navigation that eliminates lag and delay.
+ */
+export function navigateSmooth(target, lenisInstance, options = {}) {
+  const targetY = getExactScrollTop(target);
+  const l = lenisInstance || window.lenis;
+  const duration = options.duration !== undefined ? options.duration : 0.85;
+
+  if (l) {
+    l.scrollTo(targetY, {
+      duration,
+      immediate: false,
+      lock: false,
+      force: true,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      ...options,
+    });
+  } else {
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  }
+}
+
 export function initAllAnimations({ lenis, prefersReducedMotion }) {
   // Optimize ScrollTrigger global performance
   ScrollTrigger.config({ limitCallbacks: true, syncInterval: 100 });
@@ -34,7 +97,7 @@ export function initAllAnimations({ lenis, prefersReducedMotion }) {
   initSingleManifestoCard('manifesto-card-4');       // 11. AUTOMATE & SCALE
   initScaleSectionAnimation();                       // 12. Automation & AI Engineering Cards
   initAiSectionAnimations();                          // 13. AI Throughout the Journey
-  initClosingAnimations();                           // 14. Closing CTA
+  initClosingAnimations(lenis);                       // 14. Closing CTA
   initShowcaseItemReveals();
   tintPinSpacers();
   ScrollTrigger.addEventListener('refresh', tintPinSpacers);
@@ -201,7 +264,7 @@ function initHeroAnimations(lenis) {
   // Initial States for Journey Choreography Elements
   // =========================================================================
   if (canvas) gsap.set(canvas, { opacity: 0 });
-  if (sceneJourney) gsap.set(sceneJourney, { opacity: 1, pointerEvents: 'auto' });
+  if (sceneJourney) gsap.set(sceneJourney, { opacity: 1, pointerEvents: 'none' });
   if (phaseIntro) gsap.set(phaseIntro, { opacity: 0, y: 35, scale: 0.96 });
   if (phase1) gsap.set(phase1, { opacity: 0, y: 40, scale: 0.95 });
   if (phase2) gsap.set(phase2, { opacity: 0, y: 40, scale: 0.95 });
@@ -211,13 +274,13 @@ function initHeroAnimations(lenis) {
   const frameController = { frame: 0 };
 
   // =========================================================================
-  // 400vh Scroll-Linked Canvas Scrubbing & Phase Transition Timeline
+  // Scroll-Linked Canvas Scrubbing & Phase Transition Timeline
   // =========================================================================
   const heroScrollTl = gsap.timeline({
     scrollTrigger: {
       trigger: hero,
       start: 'top top',
-      end: '+=400%',
+      end: '+=520%',
       pin: true,
       scrub: 0.5,
       anticipatePin: 1,
@@ -235,7 +298,7 @@ function initHeroAnimations(lenis) {
     heroScrollTl.to(sceneIntro, {
       opacity: 0,
       y: -35,
-      duration: 0.08,
+      duration: 0.05,
       ease: 'power2.inOut',
     }, 0);
   }
@@ -243,7 +306,7 @@ function initHeroAnimations(lenis) {
   if (heroVideoWrapper) {
     heroScrollTl.to(heroVideoWrapper, {
       opacity: 0,
-      duration: 0.08,
+      duration: 0.05,
       ease: 'power1.inOut',
     }, 0);
   }
@@ -251,7 +314,7 @@ function initHeroAnimations(lenis) {
   if (canvas) {
     heroScrollTl.to(canvas, {
       opacity: 1,
-      duration: 0.08,
+      duration: 0.05,
       ease: 'power1.inOut',
     }, 0);
   }
@@ -259,23 +322,23 @@ function initHeroAnimations(lenis) {
   if (scrubBar) {
     heroScrollTl.to(scrubBar, {
       opacity: 1,
-      duration: 0.06,
-    }, 0.02);
+      duration: 0.04,
+    }, 0.01);
   }
 
-  // 2. Initial Question: "Where are you in the journey?" (appears at start and fades out)
+  // 2. Initial Question: "Where are you in the journey?" (appears at start and stays on screen longer)
   if (phaseIntro) {
     heroScrollTl
       .fromTo(
         phaseIntro,
         { opacity: 0, y: 35, scale: 0.96 },
         { opacity: 1, y: 0, scale: 1, duration: 0.05, ease: 'power2.out' },
-        0.04
+        0.02
       )
       .to(
         phaseIntro,
-        { opacity: 0, y: -30, scale: 0.96, duration: 0.05, ease: 'power2.in' },
-        0.13
+        { opacity: 0, y: -30, scale: 0.96, duration: 0.06, ease: 'power2.in' },
+        0.30
       );
   }
 
@@ -284,7 +347,7 @@ function initHeroAnimations(lenis) {
     frameController,
     {
       frame: TOTAL_FRAMES - 1,
-      duration: 0.92,
+      duration: 0.95,
       ease: 'none',
       onUpdate: () => {
         const targetIdx = Math.min(
@@ -303,54 +366,54 @@ function initHeroAnimations(lenis) {
         }
       },
     },
-    0.08
+    0.05
   );
 
-  // 4. Phase 1: STARTUPS — Define & Build (Scroll 18% -> 38%)
+  // 4. Phase 1: STARTUPS — Define & Build (Scroll 37% -> 56%)
   if (phase1) {
     heroScrollTl
       .fromTo(
         phase1,
         { opacity: 0, y: 45, scale: 0.94 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.07, ease: 'power3.out' },
-        0.18
+        { opacity: 1, y: 0, scale: 1, duration: 0.06, ease: 'power3.out' },
+        0.37
       )
       .to(
         phase1,
-        { opacity: 0, y: -35, scale: 0.95, duration: 0.06, ease: 'power2.in' },
-        0.35
+        { opacity: 0, y: -35, scale: 0.95, duration: 0.05, ease: 'power2.in' },
+        0.55
       );
   }
 
-  // 5. Phase 2: GROWING BUSINESSES — Grow (Scroll 45% -> 65%)
+  // 5. Phase 2: GROWING BUSINESSES — Grow (Scroll 61% -> 78%)
   if (phase2) {
     heroScrollTl
       .fromTo(
         phase2,
         { opacity: 0, y: 45, scale: 0.94 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.07, ease: 'power3.out' },
-        0.45
+        { opacity: 1, y: 0, scale: 1, duration: 0.06, ease: 'power3.out' },
+        0.61
       )
       .to(
         phase2,
-        { opacity: 0, y: -35, scale: 0.95, duration: 0.06, ease: 'power2.in' },
-        0.63
+        { opacity: 0, y: -35, scale: 0.95, duration: 0.05, ease: 'power2.in' },
+        0.78
       );
   }
 
-  // 6. Phase 3: ESTABLISHED & LARGE BUSINESSES — Scale (Scroll 72% -> 92%)
+  // 6. Phase 3: ESTABLISHED & LARGE BUSINESSES — Scale (Scroll 83% -> 96%)
   if (phase3) {
     heroScrollTl
       .fromTo(
         phase3,
         { opacity: 0, y: 45, scale: 0.94 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.07, ease: 'power3.out' },
-        0.72
+        { opacity: 1, y: 0, scale: 1, duration: 0.06, ease: 'power3.out' },
+        0.83
       )
       .to(
         phase3,
-        { opacity: 0, y: -35, scale: 0.95, duration: 0.06, ease: 'power2.in' },
-        0.91
+        { opacity: 0, y: -35, scale: 0.95, duration: 0.05, ease: 'power2.in' },
+        0.96
       );
   }
 
@@ -359,26 +422,33 @@ function initHeroAnimations(lenis) {
   if (exploreBtn) {
     exploreBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      const targetY = hero.offsetTop + window.innerHeight * 0.8;
-      if (lenis) {
-        lenis.scrollTo(targetY, { duration: 1.2 });
-      } else {
-        window.scrollTo({ top: targetY, behavior: 'smooth' });
-      }
+      e.stopPropagation();
+      const heroST = ScrollTrigger.getAll().find((st) => st.trigger === hero || st.pin === hero);
+      const targetY = heroST
+        ? heroST.start + (heroST.end - heroST.start) * 0.08
+        : hero.offsetTop + window.innerHeight * 0.8;
+      navigateSmooth(targetY, lenis, { duration: 0.85 });
     });
   }
 
-  // Smooth scroll on phase card links
+  // Smooth scroll handler on "START A PROJECT" button
+  const contactBtn = hero.querySelector('#hero-contact-btn');
+  if (contactBtn) {
+    contactBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      navigateSmooth('#closing', lenis, { duration: 0.9 });
+    });
+  }
+
+  // Smooth scroll on phase card links (Stage 01, 02, 03)
   hero.querySelectorAll('.journey-phase__link').forEach((link) => {
     link.addEventListener('click', (e) => {
       const href = link.getAttribute('href');
       if (href && href.startsWith('#')) {
-        const target = document.querySelector(href);
-        if (target) {
-          e.preventDefault();
-          if (lenis) lenis.scrollTo(target, { duration: 1.4 });
-          else target.scrollIntoView({ behavior: 'smooth' });
-        }
+        e.preventDefault();
+        e.stopPropagation();
+        navigateSmooth(href, lenis, { duration: 0.85 });
       }
     });
   });
@@ -450,10 +520,16 @@ function initStartupsStacking(lenis) {
     const panelMedia = card.querySelector('.split-card-panel--media');
     const panelText = card.querySelector('.split-card-panel--text');
     const detailCard = card.querySelector('.split-card-detail');
+    const detailPrimary = card.querySelector('.split-card-detail__media-item--primary');
+    const detailSecondary = card.querySelector('.split-card-detail__media-item--secondary');
+    const detailContent = card.querySelector('.split-card-detail__content');
 
     if (panelMedia) gsap.set(panelMedia, { xPercent: 0, opacity: 1 });
     if (panelText) gsap.set(panelText, { xPercent: 0, opacity: 1 });
-    if (detailCard) gsap.set(detailCard, { yPercent: 105, opacity: 0 });
+    if (detailCard) gsap.set(detailCard, { yPercent: 0, opacity: 0, pointerEvents: 'none' });
+    if (detailPrimary) gsap.set(detailPrimary, { xPercent: -120, opacity: 0 });
+    if (detailSecondary) gsap.set(detailSecondary, { xPercent: 120, opacity: 0 });
+    if (detailContent) gsap.set(detailContent, { y: 25, opacity: 0 });
 
     if (!isFirst) {
       pauseMedia(card);
@@ -526,44 +602,74 @@ function initStartupsStacking(lenis) {
     }
 
     if (detailCard && panelText && panelMedia) {
-      // For cards WITH detail card (Branding only):
+      const detailPrimary = card.querySelector('.split-card-detail__media-item--primary');
+      const detailSecondary = card.querySelector('.split-card-detail__media-item--secondary');
+      const detailContent = card.querySelector('.split-card-detail__content');
+
       // 2. Hold split view briefly for reading
       tl.to({}, { duration: 0.25 });
 
-      // 3. Split transition: Text slides left, Media slides right
-      tl.to(panelText, {
+      // 3. Split transition: Intro card sections exit to sides (Media goes left, Text goes right)
+      tl.to(panelMedia, {
         xPercent: -120,
         opacity: 0,
         duration: 0.65,
         ease: 'power2.inOut',
       });
-      tl.to(panelMedia, {
+      tl.to(panelText, {
         xPercent: 120,
         opacity: 0,
         duration: 0.65,
         ease: 'power2.inOut',
       }, '<');
 
-      // 4. Detail card slides up from bottom
-      tl.fromTo(detailCard, {
-        yPercent: 105,
-        opacity: 0,
-      }, {
-        yPercent: 0,
+      // 4. Detail card background fades in
+      tl.to(detailCard, {
         opacity: 1,
-        duration: 0.7,
-        ease: 'power2.out',
+        duration: 0.35,
+        ease: 'power1.out',
         onStart: () => {
+          detailCard.style.pointerEvents = 'auto';
           playMedia(detailCard);
           pauseMedia(panelMedia);
         },
         onReverseComplete: () => {
+          detailCard.style.pointerEvents = 'none';
           pauseMedia(detailCard);
           playMedia(panelMedia);
         },
-      }, '<+=0.1');
+      }, '<+=0.05');
 
-      // 5. Hold detail card for reading before moving to next stage
+      // 5. Detail card two sections enter from sides (Primary from left, Secondary from right)
+      if (detailPrimary) {
+        tl.to(detailPrimary, {
+          xPercent: 0,
+          opacity: 1,
+          duration: 0.65,
+          ease: 'power2.out',
+        }, '<');
+      }
+
+      if (detailSecondary) {
+        tl.to(detailSecondary, {
+          xPercent: 0,
+          opacity: 1,
+          duration: 0.65,
+          ease: 'power2.out',
+        }, '<');
+      }
+
+      // 6. Detail headline and description content reveals smoothly
+      if (detailContent) {
+        tl.to(detailContent, {
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          ease: 'power2.out',
+        }, '<+=0.15');
+      }
+
+      // 7. Hold detail card for reading before moving to next stage
       tl.to({}, { duration: 0.35 });
     } else {
       // For cards WITHOUT detail card (Consultancy, Online Presence, Strategy Funnels):
@@ -1122,7 +1228,7 @@ function tintPinSpacers() {
     'video-reel-slide-stage': '#faf9f7',
     'spotlight-section': '#faf9f7',
     'manifesto-card-3': 'linear-gradient(135deg, #6220d9 0%, #7c3aed 50%, #965cfd 100%)',
-    'growth-pipeline': '#faf9f7',
+    'growth-pipeline': 'linear-gradient(180deg, #f5f0fe 0%, #ece3fb 50%, #f4edfd 100%)',
     'manifesto-card-4': 'linear-gradient(135deg, #430fa8 0%, #5e1fd3 50%, #834bf5 100%)',
     'stage-scale': 'linear-gradient(180deg, #f5f0fe 0%, #ece3fb 50%, #f4edfd 100%)',
     'ai-section': 'linear-gradient(180deg, #f5f0fe 0%, #ece3fb 50%, #f4edfd 100%)',
@@ -1142,7 +1248,7 @@ function tintPinSpacers() {
   });
 }
 
-function initClosingAnimations() {
+function initClosingAnimations(lenis) {
   const closingReveals = document.querySelectorAll('.closing .reveal');
   if (closingReveals.length) {
     gsap.fromTo(
@@ -1181,6 +1287,16 @@ function initClosingAnimations() {
         },
       }
     );
+  }
+
+  // Smooth scroll handler on "Explore Our Work" button
+  const exploreWorkBtn = document.getElementById('closing-explore-btn') || document.querySelector('.closing__btn--secondary');
+  if (exploreWorkBtn) {
+    exploreWorkBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      navigateSmooth('#manifesto-card-1', lenis, { duration: 0.9 });
+    });
   }
 }
 

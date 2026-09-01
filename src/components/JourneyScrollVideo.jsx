@@ -56,25 +56,25 @@ export default function JourneyScrollVideo({
   // 3. TEXT OVERLAY CHOREOGRAPHY (Direct MotionValues — ZERO React Re-renders)
   // ============================================================================
 
-  // Initial Question: Visible at 0%, smoothly fades out (0% -> 8%)
-  const introOpacity = useTransform(scrollYProgress, [0, 0.04, 0.08], [1, 1, 0]);
-  const introY = useTransform(scrollYProgress, [0, 0.08], [0, -35]);
-  const introScale = useTransform(scrollYProgress, [0, 0.08], [1, 0.96]);
+  // Initial Question: Visible at 0%, holds on screen, smoothly fades out (0% -> 30%)
+  const introOpacity = useTransform(scrollYProgress, [0, 0.24, 0.30], [1, 1, 0]);
+  const introY = useTransform(scrollYProgress, [0, 0.24, 0.30], [0, 0, -35]);
+  const introScale = useTransform(scrollYProgress, [0, 0.24, 0.30], [1, 1, 0.96]);
 
-  // Phase 1: STARTUPS — Define & Build (Scroll 10% - 30%)
-  const phase1Opacity = useTransform(scrollYProgress, [0.10, 0.14, 0.26, 0.30], [0, 1, 1, 0]);
-  const phase1Y = useTransform(scrollYProgress, [0.10, 0.14, 0.26, 0.30], [40, 0, 0, -40]);
-  const phase1Scale = useTransform(scrollYProgress, [0.10, 0.14, 0.26, 0.30], [0.95, 1, 1, 0.95]);
+  // Phase 1: STARTUPS — Define & Build (Scroll 37% - 56%)
+  const phase1Opacity = useTransform(scrollYProgress, [0.35, 0.41, 0.50, 0.56], [0, 1, 1, 0]);
+  const phase1Y = useTransform(scrollYProgress, [0.35, 0.41, 0.50, 0.56], [40, 0, 0, -40]);
+  const phase1Scale = useTransform(scrollYProgress, [0.35, 0.41, 0.50, 0.56], [0.95, 1, 1, 0.95]);
 
-  // Phase 2: GROWING BUSINESSES — Grow (Scroll 40% - 60%)
-  const phase2Opacity = useTransform(scrollYProgress, [0.40, 0.44, 0.56, 0.60], [0, 1, 1, 0]);
-  const phase2Y = useTransform(scrollYProgress, [0.40, 0.44, 0.56, 0.60], [40, 0, 0, -40]);
-  const phase2Scale = useTransform(scrollYProgress, [0.40, 0.44, 0.56, 0.60], [0.95, 1, 1, 0.95]);
+  // Phase 2: GROWING BUSINESSES — Grow (Scroll 61% - 78%)
+  const phase2Opacity = useTransform(scrollYProgress, [0.59, 0.65, 0.73, 0.79], [0, 1, 1, 0]);
+  const phase2Y = useTransform(scrollYProgress, [0.59, 0.65, 0.73, 0.79], [40, 0, 0, -40]);
+  const phase2Scale = useTransform(scrollYProgress, [0.59, 0.65, 0.73, 0.79], [0.95, 1, 1, 0.95]);
 
-  // Phase 3: ESTABLISHED & LARGE BUSINESSES — Scale (Scroll 70% - 90%)
-  const phase3Opacity = useTransform(scrollYProgress, [0.70, 0.74, 0.86, 0.90], [0, 1, 1, 0]);
-  const phase3Y = useTransform(scrollYProgress, [0.70, 0.74, 0.86, 0.90], [40, 0, 0, -40]);
-  const phase3Scale = useTransform(scrollYProgress, [0.70, 0.74, 0.86, 0.90], [0.95, 1, 1, 0.95]);
+  // Phase 3: ESTABLISHED & LARGE BUSINESSES — Scale (Scroll 83% - 96%)
+  const phase3Opacity = useTransform(scrollYProgress, [0.81, 0.87, 0.93, 0.97], [0, 1, 1, 0]);
+  const phase3Y = useTransform(scrollYProgress, [0.81, 0.87, 0.93, 0.97], [40, 0, 0, -40]);
+  const phase3Scale = useTransform(scrollYProgress, [0.81, 0.87, 0.93, 0.97], [0.95, 1, 1, 0.95]);
 
   // Bottom scrub indicator line
   const scrubBarScaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);

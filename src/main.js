@@ -19,7 +19,8 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 
 let lenis;
 if (!prefersReducedMotion) {
-  lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+  lenis = new Lenis({ duration: 1.0, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+  window.lenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -279,7 +280,6 @@ function renderMarketingSection() {
         <div class="marketing-card__media">
           ${mediaHtml}
         </div>
-        ${cap.badge ? `<div class="marketing-card__badge"><span>${cap.badge}</span></div>` : ''}
       </div>
       <div class="marketing-card__body">
         <h3 class="marketing-card__title">${cap.title}</h3>
@@ -626,7 +626,11 @@ function renderAiSection() {
       if (targetCard) {
         const yOffset = -window.innerHeight * 0.18;
         const y = targetCard.getBoundingClientRect().top + window.pageYOffset + yOffset;
-        window.scrollTo({ top: y, behavior: 'smooth' });
+        if (window.lenis) {
+          window.lenis.scrollTo(y, { duration: 0.85 });
+        } else {
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
       }
     });
 

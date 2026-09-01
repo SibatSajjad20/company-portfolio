@@ -118,7 +118,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 /* Centered Hero Content Stack */
 .hero-centered-content {
   position: relative;
-  z-index: 2;
+  z-index: 10;
   display: grid;
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
@@ -130,6 +130,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   margin: 0 auto;
   padding: 0 var(--section-pad);
   box-sizing: border-box;
+  pointer-events: auto;
 }
 
 .hero-scene {
@@ -143,7 +144,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 }
 
 .hero-scene--intro {
-  z-index: 2;
+  z-index: 10;
+  position: relative;
+  pointer-events: auto;
 }
 
 .hero-scene--journey {
@@ -332,6 +335,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4),
               inset 0 1px 1px rgba(255, 255, 255, 0.2);
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  z-index: 12;
+  pointer-events: auto;
 }
 
 .hero-glass-bar:hover {
@@ -343,6 +349,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .hero-glass-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 12px 24px;
   border-radius: 999px;
@@ -355,6 +362,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
   white-space: nowrap;
+  position: relative;
+  z-index: 12;
+  pointer-events: auto;
 }
 
 .hero-glass-btn--primary {
@@ -1773,6 +1783,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   cursor: pointer;
   box-shadow: 0 12px 36px rgba(98, 32, 217, 0.08);
   display: flex;
+  will-change: transform, opacity;
 }
 
 .split-card-detail__media-item video,
@@ -1819,6 +1830,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   max-width: 54rem;
   margin-top: auto;
   padding-top: clamp(0.4rem, 1vh, 0.8rem);
+  will-change: transform, opacity;
 }
 
 .split-card-detail__headline {
@@ -2666,7 +2678,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background: var(--color-bg);
+  background: var(--color-bg-purple);
+  background: linear-gradient(180deg, #f5f0fe 0%, #ece3fb 50%, #f4edfd 100%);
   box-sizing: border-box;
   z-index: 5;
 }
@@ -2681,7 +2694,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 }
 .growth-pipeline__header {
   position: absolute;
-  top: clamp(16px, 2.8vh, 32px);
+  top: clamp(12px, 2.2vh, 26px);
   left: var(--section-pad);
   right: var(--section-pad);
   z-index: 25;
@@ -2690,19 +2703,35 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   margin: 0 auto;
   pointer-events: none;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 4px;
 }
 
 .growth-pipeline__title {
   font-family: var(--font-poppins);
-  font-size: clamp(26px, 3.4vw, 44px);
+  font-size: clamp(24px, 3.2vw, 42px);
   font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -0.035em;
-  color: #07040d;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #000000;
   margin: 0;
   text-align: center;
+}
+
+.growth-pipeline__subtitle {
+  font-family: var(--font-poppins);
+  font-size: clamp(14px, 1.2vw, 17.5px);
+  color: var(--color-medium-purple-300);
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0;
+  text-align: center;
+  letter-spacing: -0.01em;
+  text-shadow: none;
+  filter: none;
 }
 
 .growth-pipeline__track {
@@ -2723,23 +2752,25 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   justify-content: center;
   will-change: transform;
   box-sizing: border-box;
-  padding: clamp(10px, 1.6vw, 24px);
-  padding-top: clamp(82px, 11vh, 108px);
-  padding-bottom: clamp(38px, 5vh, 50px);
+  padding: clamp(14px, 2.2vw, 36px);
+  padding-top: clamp(100px, 14vh, 132px);
+  padding-bottom: clamp(42px, 5.5vh, 58px);
 }
 .pipeline-card {
   position: relative;
   width: 100%;
+  max-width: 1280px;
   height: 100%;
+  max-height: clamp(420px, 68vh, 590px);
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: clamp(24px, 3.5vw, 56px);
+  gap: clamp(20px, 3vw, 48px);
   background: #ffffff;
   border: 1px solid rgba(98, 32, 217, 0.12);
-  border-radius: clamp(18px, 2.2vw, 30px);
-  box-shadow: 0 25px 80px rgba(98, 32, 217, 0.1);
-  padding: clamp(20px, 3vh, 36px) clamp(24px, 3.5vw, 52px);
+  border-radius: clamp(16px, 2vw, 26px);
+  box-shadow: 0 20px 70px rgba(98, 32, 217, 0.08);
+  padding: clamp(18px, 2.5vh, 30px) clamp(22px, 3.2vw, 44px);
   box-sizing: border-box;
   overflow: hidden;
   will-change: transform, opacity;
@@ -3041,7 +3072,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   }
   .pipeline-slide-item {
     padding: clamp(8px, 2vw, 14px);
-    padding-top: clamp(75px, 10.5vh, 95px);
+    padding-top: clamp(88px, 12vh, 110px);
     padding-bottom: clamp(36px, 5vh, 46px);
   }
   .pipeline-card {
